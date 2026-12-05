@@ -136,9 +136,9 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">PantryPulse</h1>
-              <button type="button" id="sync-badge" onclick="openSetupModal()" class="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-white/10 cursor-pointer" title="Open Sync & Cozyla Setup">
+              <button type="button" id="sync-badge" onclick="openSetupModal()" class="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-white/10 cursor-pointer" title="Open Sync & Account Setup">
                 <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="sync-text">Connecting</span>
+                <span id="sync-text">Sign In Required</span>
               </button>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block font-medium">Smart Kitchen Inventory &bull; Phone &amp; Cozyla Wall Display</p>
@@ -153,6 +153,10 @@
 
         <!-- Right Action Controls -->
         <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-google-signin" onclick="signInWithGoogle()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-bold border border-slate-300/70 dark:border-white/15 shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10.1 0 12s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+            Sign In
+          </button>
           <button id="btn-pwa-install" onclick="triggerPwaInstall()" class="hidden btn-tactile items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-500/30">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
             Install
@@ -176,146 +180,16 @@
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main id="main-container" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-20">
-
-    <!-- ==================== DASHBOARD VIEW ==================== -->
-    <section id="dashboard-view" class="space-y-5">
-
-      <!-- KPI Summary Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Stocked</p>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span id="kpi-total" class="text-2xl sm:text-3xl font-extrabold font-mono">0</span>
-            <span class="text-xs font-bold text-emerald-500">Items</span>
-          </div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Expiring (&le; 3d)</p>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span id="kpi-expiring" class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-500">0</span>
-            <span class="text-xs font-bold text-amber-500">Use First</span>
-          </div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Low / Out</p>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span id="kpi-low" class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-500">0</span>
-            <span class="text-xs font-bold text-rose-500">Restock</span>
-          </div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Shopping List</p>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span id="kpi-shopping" class="text-2xl sm:text-3xl font-extrabold font-mono text-indigo-400">0</span>
-            <button onclick="copyCookList()" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Copy Fridge</button>
-          </div>
-        </div>
+  <!-- Auth Banner (Shown when not signed in to Cloud Sync) -->
+  <div id="auth-banner" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+    <div class="glass-card rounded-2xl p-3.5 border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+        <span class="text-amber-500 text-base">🔒</span>
+        <span id="auth-banner-text">Sign in with your Google account to unlock real-time Cloud Sync across your phone and Cozyla.</span>
       </div>
-
-      <!-- Tabs & Search Bar -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
-          <button onclick="setActiveTab('all')" data-tab="all" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">All</button>
-          <button onclick="setActiveTab('Fridge')" data-tab="Fridge" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">❄️ Fridge</button>
-          <button onclick="setActiveTab('Freezer')" data-tab="Freezer" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🧊 Freezer</button>
-          <button onclick="setActiveTab('Pantry')" data-tab="Pantry" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🥫 Pantry</button>
-          <button onclick="setActiveTab('expiring')" data-tab="expiring" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">⏰ Expiring</button>
-          <button onclick="setActiveTab('shopping')" data-tab="shopping" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🛒 Shopping <span id="tab-shop-count" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-500">0</span></button>
-        </div>
-        <div class="relative w-full md:w-72">
-          <input id="search-input" type="text" oninput="renderAll()" placeholder="Search items, categories..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        </div>
-      </div>
-
-      <!-- Inventory Grid -->
-      <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-
-      <!-- Shopping List Panel (Shown when Shopping tab active) -->
-      <div id="shopping-panel" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-2.5">
-          <input id="quick-shop-input" type="text" placeholder="Add manual grocery item (e.g., Paper Towels)..." onkeydown="if(event.key==='Enter') addManualShoppingItem()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
-          <button onclick="addManualShoppingItem()" class="btn-tactile px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold">Add to List</button>
-        </div>
-        <div id="shopping-list-container" class="space-y-2.5"></div>
-      </div>
-
-    </section>
-
-    <!-- ==================== COZYLA WALL WIDGET VIEW ==================== -->
-    <section id="widget-view" class="hidden space-y-4">
-      <!-- Live Clock & Status Header -->
-      <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div id="widget-clock" class="text-4xl sm:text-5xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">--:--</div>
-          <div id="widget-date" class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Loading date...</div>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-center">
-            <div id="w-kpi-exp" class="text-2xl font-extrabold font-mono text-amber-500">0</div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300">Use First</div>
-          </div>
-          <div class="px-4 py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-center">
-            <div id="w-kpi-low" class="text-2xl font-extrabold font-mono text-rose-500">0</div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">Need Buy</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Use First Priority Strip -->
-      <div class="glass-card rounded-3xl p-5 border-amber-500/25">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2 text-amber-500">
-            <span>🔥</span> Use First Priority
-          </h2>
-          <span class="text-xs font-semibold text-slate-400">Expiring within 4 days</span>
-        </div>
-        <div id="widget-priority-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-
-      <!-- Quick-Deplete Staples -->
-      <div class="glass-card rounded-3xl p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
-            <span>⚡</span> 1-Tap Quick Deplete
-          </h2>
-          <span class="text-xs font-semibold text-slate-400">Tap -1 or Out as you cook</span>
-        </div>
-        <div id="widget-staples-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== ADD / EDIT ITEM MODAL ==================== -->
-  <div id="add-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card w-full max-w-lg rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="add-modal-title" class="text-lg font-extrabold">Add Kitchen Item</h3>
-        <button onclick="closeAddModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400">&times;</button>
-      </div>
-
-      <!-- Barcode Lookup Row -->
-      <div class="flex gap-2">
-        <input id="f-barcode" type="text" placeholder="Barcode (optional)" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm font-mono" />
-        <button type="button" onclick="lookupBarcodeInput()" class="btn-tactile px-3 py-2 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold border border-indigo-500/30">Lookup</button>
-        <button type="button" onclick="closeAddModal(); openScannerModal();" class="btn-tactile px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-500/30">📷 Scan</button>
-      </divdark:text-slate-950 text-xs sm:text-sm font-bold shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            Add
-          </button>
-          <button onclick="openBulkModal()" class="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-300/60 dark:border-white/10" title="Bulk Paste Grocery Items">
-            Bulk
-          </button>
-          <button onclick="toggleTheme()" id="btn-theme" class="btn-tactile p-2 rounded-xl bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-300/60 dark:border-white/10" title="Toggle Light/Dark Theme">
-            <span id="theme-icon">☀️</span>
-          </button>
-        </div>
-      </div>
+      <button onclick="signInWithGoogle()" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Sign in with Google</button>
     </div>
-  </header>
+  </div>
 
   <!-- Main Content Area -->
   <main id="main-container" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-20">
@@ -564,7 +438,6 @@
       <!-- Camera Viewport -->
       <div class="relative w-full h-64 rounded-2xl overflow-hidden bg-slate-950 border border-emerald-500/30">
         <div id="reader" class="w-full h-full"></div>
-        <!-- Glowing Emerald Corner Brackets & Laser -->
         <div class="pointer-events-none absolute inset-4">
           <div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl"></div>
           <div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl"></div>
@@ -598,17 +471,21 @@
     </div>
   </div>
 
-  <!-- ==================== SYNC & COZYLA SETUP MODAL ==================== -->
+  <!-- ==================== SYNC & ACCOUNT SETUP MODAL ==================== -->
   <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-lg rounded-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold">Sync &amp; Cozyla Setup</h3>
+        <h3 class="text-lg font-extrabold">Account &amp; Sync Setup</h3>
         <button onclick="closeSetupModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400">&times;</button>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs space-y-1">
+      <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs space-y-2">
         <div class="font-bold">Connection Status: <span id="modal-sync-status" class="text-emerald-500">Checking...</span></div>
         <div id="modal-sync-detail" class="text-slate-500 dark:text-slate-400">Project: pantry-pulse-bd027</div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="modal-btn-signin" onclick="signInWithGoogle()" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Sign in with Google</button>
+          <button id="modal-btn-signout" onclick="signOutGoogle()" class="hidden btn-tactile px-3.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-500 text-xs font-bold">Sign Out</button>
+        </div>
       </div>
 
       <div class="space-y-1.5">
@@ -620,12 +497,15 @@
       </div>
 
       <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Firestore Security Rules (Anonymous Auth)</label>
-        <textarea id="firestore-rules-box" rows="6" readonly class="w-full p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono">rules_version = '2';
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Firestore Security Rules (Locked to Your Email)</label>
+        <textarea id="firestore-rules-box" rows="8" readonly class="w-full p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    match /pantry_items/{docId} {
+      allow read, write: if request.auth != null && request.auth.token.email == "shariyfmitchell94@gmail.com";
+    }
+    match /shopping_items/{docId} {
+      allow read, write: if request.auth != null && request.auth.token.email == "shariyfmitchell94@gmail.com";
     }
   }
 }</textarea>
@@ -644,11 +524,19 @@ service cloud.firestore {
   <!-- ==================== MAIN APPLICATION SCRIPT ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================
-    // 1. USER FIREBASE CONFIG (Embedded)
+    // 1. USER FIREBASE CONFIG & OWNER LOCK
     // =========================================================
     const USER_FIREBASE_CONFIG = {
       apiKey: "AIzaSyA4Th4gbJDOIc7g2lGwKbkhRSZ6KuS5-Gw",
@@ -658,6 +546,7 @@ service cloud.firestore {
       messagingSenderId: "604144698431",
       appId: "1:604144698431:web:8712aef7282dee2e76648a"
     };
+    const ALLOWED_EMAIL = "shariyfmitchell94@gmail.com";
 
     // =========================================================
     // 2. STATE & CONSTANTS
@@ -666,7 +555,10 @@ service cloud.firestore {
     const STORAGE_KEY_SHOP = "pantrypulse_shop_v2";
     const STORAGE_KEY_THEME = "pantrypulse_theme";
 
+    let auth = null;
     let db = null;
+    let unsubItems = null;
+    let unsubShop = null;
     let cloudActive = false;
     let activeTab = "all";
     let currentView = "dashboard";
@@ -729,7 +621,7 @@ service cloud.firestore {
       toastTimer = setTimeout(() => {
         el.classList.remove("opacity-100");
         el.classList.add("opacity-0");
-      }, 2600);
+      }, 2800);
     }
 
     function setSyncBadge(state, label, detail) {
@@ -741,11 +633,39 @@ service cloud.firestore {
       if (dot) {
         dot.className = "w-2 h-2 rounded-full " + (
           state === "cloud" ? "bg-emerald-400" :
-          state === "local" ? "bg-sky-400" : "bg-amber-400 animate-pulse"
+          state === "local" ? "bg-sky-400" :
+          state === "error" ? "bg-rose-500" : "bg-amber-400 animate-pulse"
         );
       }
       if (mStatus) mStatus.textContent = label;
       if (mDetail && detail) mDetail.textContent = detail;
+    }
+
+    function updateAuthUI(user) {
+      const headerSignIn = document.getElementById("btn-google-signin");
+      const banner = document.getElementById("auth-banner");
+      const bannerText = document.getElementById("auth-banner-text");
+      const modalSignIn = document.getElementById("modal-btn-signin");
+      const modalSignOut = document.getElementById("modal-btn-signout");
+
+      const isAuthorized = user && user.email && user.email.toLowerCase() === ALLOWED_EMAIL.toLowerCase();
+
+      if (isAuthorized) {
+        headerSignIn?.classList.add("hidden");
+        banner?.classList.add("hidden");
+        modalSignIn?.classList.add("hidden");
+        modalSignOut?.classList.remove("hidden");
+      } else {
+        headerSignIn?.classList.remove("hidden");
+        if (!isKioskWidget) banner?.classList.remove("hidden");
+        modalSignIn?.classList.remove("hidden");
+        modalSignOut?.classList.toggle("hidden", !user);
+        if (user && !isAuthorized && bannerText) {
+          bannerText.textContent = `Signed in as ${user.email}, which is not authorized. Sign in with ${ALLOWED_EMAIL} to sync.`;
+        } else if (bannerText) {
+          bannerText.textContent = "Sign in with your Google account to unlock real-time Cloud Sync across your phone and Cozyla.";
+        }
+      }
     }
 
     function applyTheme(mode) {
@@ -862,8 +782,72 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 4. STORAGE & CLOUD SYNC LAYER
+    // 4. GOOGLE AUTH & CLOUD SYNC LAYER
     // =========================================================
+    async function signInWithGoogle() {
+      if (!auth) { showToast("Firebase Auth not initialized"); return; }
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user" || err.code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await signInWithRedirect(auth, provider);
+          } catch (redirErr) {
+            console.error("Redirect sign-in error:", redirErr);
+            showToast("Sign-in failed: " + (redirErr.code || redirErr.message));
+          }
+        } else {
+          console.error("Google Sign-In error:", err);
+          showToast("Sign-in error: " + (err.code || err.message));
+        }
+      }
+    }
+
+    async function signOutGoogle() {
+      if (!auth) return;
+      detachCloudListeners();
+      await signOut(auth);
+      showToast("Signed out");
+    }
+
+    function detachCloudListeners() {
+      if (unsubItems) { unsubItems(); unsubItems = null; }
+      if (unsubShop) { unsubShop(); unsubShop = null; }
+      cloudActive = false;
+    }
+
+    function attachCloudListeners(user) {
+      detachCloudListeners();
+      if (!db || !user) return;
+
+      let firstSnap = true;
+      unsubItems = onSnapshot(collection(db, "pantry_items"), (snap) => {
+        cloudActive = true;
+        setSyncBadge("cloud", "Cloud Sync", `Signed in as ${user.email}`);
+        if (snap.empty && firstSnap) {
+          firstSnap = false;
+          inventoryItems.forEach(item => setDoc(doc(db, "pantry_items", item.id), item).catch(() => {}));
+          return;
+        }
+        firstSnap = false;
+        inventoryItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocalCache();
+        renderAll();
+      }, (err) => {
+        console.warn("Firestore snapshot error:", err);
+        cloudActive = false;
+        setSyncBadge("error", "Sync Blocked", `Firestore error: ${err.code || err.message}`);
+      });
+
+      unsubShop = onSnapshot(collection(db, "shopping_items"), (snap) => {
+        manualShoppingItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocalCache();
+        renderAll();
+      }, () => {});
+    }
+
     function saveLocalCache() {
       localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(inventoryItems));
       localStorage.setItem(STORAGE_KEY_SHOP, JSON.stringify(manualShoppingItems));
@@ -1039,7 +1023,6 @@ service cloud.firestore {
       setTxt("w-kpi-exp", expiringItems.length);
       setTxt("w-kpi-low", totalShop);
 
-      // Update Tab styles
       document.querySelectorAll(".tab-btn").forEach(btn => {
         const isActive = btn.dataset.tab === activeTab;
         btn.className = "tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap " + (
@@ -1509,10 +1492,9 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 9. INITIALIZATION (Local-First + Cloud Sync Upgrade)
+    // 9. INITIALIZATION (Local-First + Google Auth Cloud Sync)
     // =========================================================
     async function initApp() {
-      // 1. Parse URL params (?view=widget, ?theme=light|dark)
       const params = new URLSearchParams(window.location.search);
       const savedTheme = params.get("theme") || localStorage.getItem(STORAGE_KEY_THEME) || "dark";
       applyTheme(savedTheme);
@@ -1522,66 +1504,45 @@ service cloud.firestore {
       updateWidgetClock();
       setInterval(updateWidgetClock, 15000);
 
-      // 2. Render immediately from local cache (never blocks on network)
       loadLocalCache();
       setViewMode(isKioskWidget ? "widget" : "dashboard");
 
-      // 3. Connect Firebase Cloud Sync
-      const hasConfig = USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey && !USER_FIREBASE_CONFIG.apiKey.includes("PASTE_");
-      if (!hasConfig) {
-        setSyncBadge("local", "Local Mode", "No Firebase config detected.");
-        return;
-      }
-
       try {
         const app = initializeApp(USER_FIREBASE_CONFIG);
-        const auth = getAuth(app);
+        auth = getAuth(app);
         db = getFirestore(app);
 
-        try {
-          await signInAnonymously(auth);
-        } catch (authErr) {
-          console.warn("Anonymous auth note (still attempting Firestore):", authErr.code);
-        }
-
-        let firstSnap = true;
-        onSnapshot(collection(db, "pantry_items"), (snap) => {
-          cloudActive = true;
-          setSyncBadge("cloud", "Cloud Sync", `Synced with ${USER_FIREBASE_CONFIG.projectId}`);
-          if (snap.empty && firstSnap) {
-            firstSnap = false;
-            inventoryItems.forEach(item => setDoc(doc(db, "pantry_items", item.id), item).catch(() => {}));
-            return;
-          }
-          firstSnap = false;
-          inventoryItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          saveLocalCache();
-          renderAll();
-        }, (err) => {
-          console.warn("Firestore snapshot error:", err);
-          cloudActive = false;
-          setSyncBadge("local", "Local Mode", `Cloud error: ${err.code || err.message}`);
+        getRedirectResult(auth).catch((err) => {
+          console.warn("Redirect result note:", err);
         });
 
-        onSnapshot(collection(db, "shopping_items"), (snap) => {
-          manualShoppingItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          saveLocalCache();
-          renderAll();
-        }, () => {});
-
+        onAuthStateChanged(auth, (user) => {
+          updateAuthUI(user);
+          if (user && user.email && user.email.toLowerCase() === ALLOWED_EMAIL.toLowerCase()) {
+            setSyncBadge("connecting", "Connecting...", `Signed in as ${user.email}`);
+            attachCloudListeners(user);
+          } else if (user) {
+            detachCloudListeners();
+            setSyncBadge("error", "Unauthorized", `Signed in as ${user.email}`);
+          } else {
+            detachCloudListeners();
+            setSyncBadge("local", "Sign In to Sync", "Using local cache until signed in.");
+          }
+        });
       } catch (err) {
         console.error("Firebase init failed:", err);
         setSyncBadge("local", "Local Mode", `Init error: ${err.message}`);
       }
     }
 
-    // Expose all UI handlers to window for inline onclick attributes
     Object.assign(window, {
       setViewMode,
       setActiveTab,
       toggleTheme,
       showToast,
       triggerPwaInstall,
+      signInWithGoogle,
+      signOutGoogle,
       openAddModal,
       openEditModal,
       closeAddModal,
