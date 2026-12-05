@@ -394,6 +394,9 @@
         <div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">Auto-filled from Open Food Facts</div>
       </div>
 
+      <!-- Smart Merge & Shopping List Auto-Checkoff Hint -->
+      <div id="f-merge-hint" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300"></div>
+
       <form id="item-form" onsubmit="saveItemForm(event)" class="space-y-3.5">
         <input type="hidden" id="f-id" />
 
@@ -1657,6 +1660,180 @@ service cloud.firestore {
       }
     }
 
+    async function deleteItemSilent(id) {
+      inventoryItems = inventoryItems.filter(x => x.id !== id);
+      saveLocalCache();
+      if (cloudActive && db) {
+        try {
+          await deleteDoc(getItemDocRef(id));
+        } catch (err) {
+          console.error("Cloud silent delete failed:", err);
+        }
+      }
+    }
+
+    async function deleteManualShopItemSilent(id) {
+      manualShoppingItems = manualShoppingItems.filter(x => x.id !== id);
+      saveLocalCache();
+      if (cloudActive && db) {
+        try {
+          await deleteDoc(getShopDocRef(id));
+        } catch (err) {
+          console.error("Cloud silent shop delete failed:", err);
+        }
+      }
+    }
+
+    // =========================================================
+    // 6B. SMART DUPLICATE MERGING & AUTO SHOPPING LIST CHECKOFF
+    // =========================================================
+    function singularizeWord(w) {
+      if (w.length <= 3) return w;
+      if (w.endsWith("ies") && w.length > 4) return w.slice(0, -3) + "y";
+      if (w.endsWith("oes") && w.length > 4) return w.slice(0, -2);
+      if (w.endsWith("ches") || w.endsWith("shes") || w.endsWith("xes")) return w.slice(0, -2);
+      if (w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) return w.slice(0, -1);
+      return w;
+    }
+
+    function normalizeFoodName(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/['’]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(singularizeWord)
+        .join(" ");
+    }
+
+    function escapeRegexStr(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function namesMatchShoppingEntry(itemName, shopName) {
+      const a = normalizeFoodName(itemName);
+      const b = normalizeFoodName(shopName);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const shorter = a.length <= b.length ? a : b;
+      const longer = a.length <= b.length ? b : a;
+      if (shorter.length < 3) return false;
+      return new RegExp(`\\b${escapeRegexStr(shorter)}\\b`, "i").test(longer);
+    }
+
+    function findDuplicateInventoryItem(name, zone, barcode = "") {
+      const cleanBarcode = String(barcode || "").trim();
+      if (cleanBarcode) {
+        const byCode = inventoryItems.find(x => x.barcode && String(x.barcode).trim() === cleanBarcode);
+        if (byCode) return byCode;
+      }
+      const norm = normalizeFoodName(name);
+      if (!norm) return null;
+      return inventoryItems.find(x => x.zone === zone && normalizeFoodName(x.name) === norm) || null;
+    }
+
+    function findMatchingManualShopItems(itemName) {
+      return manualShoppingItems.filter(entry => namesMatchShoppingEntry(itemName, entry.name));
+    }
+
+    function buildMergedInventoryItem(existing, incoming) {
+      const nowIso = new Date().toISOString();
+      const wasEmpty = existing.mode === "status"
+        ? existing.status === "Out"
+        : Number(existing.qty || 0) <= 0;
+      const incomingQty = Math.max(1, Number(incoming.qty || 1));
+      const nextQty = existing.mode === "count"
+        ? Number(existing.qty || 0) + incomingQty
+        : Number(existing.qty || 1);
+
+      let nextExpiry = existing.expiry || incoming.expiry;
+      let nextUnopenedExpiry = existing.unopenedExpiry || existing.expiry || incoming.expiry;
+      let nextOpened = Boolean(existing.opened);
+      let nextOpenedAt = existing.openedAt || "";
+
+      if (wasEmpty || daysUntil(existing.expiry) < 0) {
+        nextExpiry = incoming.expiry || existing.expiry;
+        nextUnopenedExpiry = incoming.expiry || nextExpiry;
+        nextOpened = false;
+        nextOpenedAt = "";
+      } else if (incoming.expiry) {
+        // Keep the sooner non-expired date so older stock gets used first
+        if (!existing.expiry || incoming.expiry < existing.expiry) {
+          nextExpiry = incoming.expiry;
+        }
+        if (!nextUnopenedExpiry || incoming.expiry > nextUnopenedExpiry) {
+          nextUnopenedExpiry = incoming.expiry;
+        }
+      }
+
+      return {
+        ...existing,
+        qty: nextQty,
+        status: existing.mode === "status" ? "Full" : (existing.status || "Full"),
+        expiry: nextExpiry,
+        unopenedExpiry: nextUnopenedExpiry,
+        opened: nextOpened,
+        openedAt: nextOpenedAt,
+        barcode: existing.barcode || incoming.barcode || "",
+        hideFromShopping: false,
+        updatedAt: nowIso
+      };
+    }
+
+    function checkoffManualShopForNames(names) {
+      const removed = [];
+      const seenIds = new Set();
+      names.forEach(name => {
+        findMatchingManualShopItems(name).forEach(entry => {
+          if (!seenIds.has(entry.id)) {
+            seenIds.add(entry.id);
+            removed.push({ ...entry });
+            deleteManualShopItemSilent(entry.id);
+          }
+        });
+      });
+      if (removed.length) renderAll();
+      return removed;
+    }
+
+    function updateAddModalMergeHint() {
+      const hintEl = document.getElementById("f-merge-hint");
+      if (!hintEl) return;
+      const isEditing = Boolean(document.getElementById("f-id")?.value);
+      if (isEditing) {
+        hintEl.classList.add("hidden");
+        hintEl.classList.remove("flex");
+        return;
+      }
+
+      const name = (document.getElementById("f-name")?.value || "").trim();
+      const zone = document.getElementById("f-zone")?.value || "Fridge";
+      const barcode = (document.getElementById("f-barcode")?.value || "").trim();
+      const dup = findDuplicateInventoryItem(name, zone, barcode);
+      const manualMatches = name.length >= 2 ? findMatchingManualShopItems(name) : [];
+      const autoQueued = Boolean(dup && isQueuedForShopping(dup));
+
+      const parts = [];
+      if (dup) {
+        const stockStr = dup.mode === "count" ? `${dup.qty} ${dup.unit}` : dup.status;
+        parts.push(`🔁 Will merge into "${dup.name}" (${stockStr} in ${dup.zone})`);
+      }
+      if (autoQueued || manualMatches.length) {
+        parts.push("🛒 Will auto-check off Shopping List");
+      }
+
+      if (parts.length) {
+        hintEl.textContent = parts.join(" • ");
+        hintEl.classList.remove("hidden");
+        hintEl.classList.add("flex");
+      } else {
+        hintEl.classList.add("hidden");
+        hintEl.classList.remove("flex");
+      }
+    }
+
     // =========================================================
     // 7. ITEM ACTIONS (All Wired with 5-Second Undo)
     // =========================================================
@@ -2146,6 +2323,7 @@ service cloud.firestore {
       document.getElementById("f-expiry").value = addDaysISO(days);
       showExpirySuggestion(days, itemObj.zone, isOpened ? `${itemObj.name} (Opened)` : itemObj.name, itemObj.note || "");
       closeItemSuggestions();
+      updateAddModalMergeHint();
     }
 
     function closeItemSuggestions() {
@@ -2258,6 +2436,7 @@ service cloud.firestore {
     }
 
     function handleItemNameInput() {
+      updateAddModalMergeHint();
       const q = (document.getElementById("f-name")?.value || "").trim();
       const statusEl = document.getElementById("smart-search-status");
       clearTimeout(searchDebounceTimer);
@@ -2660,7 +2839,14 @@ ${rawText}`;
       }
 
       wrap.classList.remove("hidden");
-      listEl.innerHTML = receiptParsedItems.map((item, idx) => `
+      listEl.innerHTML = receiptParsedItems.map((item, idx) => {
+        const dup = findDuplicateInventoryItem(item.name, item.zone);
+        const manualMatches = findMatchingManualShopItems(item.name);
+        const checksOff = Boolean((dup && isQueuedForShopping(dup)) || manualMatches.length);
+        const badges = [];
+        if (dup) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 border border-indigo-500/30 text-[10px] font-bold">🔁 Merge (+${item.qty})</span>`);
+        if (checksOff) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">🛒 Checks off list</span>`);
+        return `
         <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border ${item.selected ? "border-emerald-500/35" : "border-slate-300/40 dark:border-white/10 opacity-60"} space-y-2">
           <div class="flex items-center gap-2">
             <input type="checkbox" ${item.selected ? "checked" : ""} onchange="updateReceiptItemField(${idx}, 'selected', this.checked)" class="rounded accent-emerald-500 w-4 h-4 shrink-0" />
@@ -2672,6 +2858,7 @@ ${rawText}`;
             </div>
             <button type="button" onclick="removeReceiptParsedItem(${idx})" class="btn-tactile p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white text-xs" title="Remove row">🗑️</button>
           </div>
+          ${badges.length ? `<div class="flex items-center gap-1.5 flex-wrap pl-6">${badges.join("")}</div>` : ""}
           <div class="grid grid-cols-3 gap-2 pl-6">
             <select onchange="updateReceiptItemField(${idx}, 'zone', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-semibold">
               ${VALID_ZONES.map(z => `<option value="${z}" ${item.zone === z ? "selected" : ""}>${z}</option>`).join("")}
@@ -2682,7 +2869,8 @@ ${rawText}`;
             <input type="date" value="${item.expiry}" onchange="updateReceiptItemField(${idx}, 'expiry', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono" />
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       updateReceiptImportButton();
     }
@@ -2691,29 +2879,70 @@ ${rawText}`;
       const toAdd = receiptParsedItems.filter(x => x.selected && x.name.trim());
       if (!toAdd.length) return;
       const nowIso = new Date().toISOString();
+      const prevSnapshots = new Map();
+      const createdIds = new Set();
+      let mergedCount = 0;
+      let addedCount = 0;
+      let autoCheckedOff = 0;
+      const processedNames = [];
+
       toAdd.forEach((entry, idx) => {
-        upsertItem({
-          id: "rcpt-" + Date.now() + "-" + idx,
-          name: entry.name.trim(),
-          zone: entry.zone,
-          category: entry.category,
-          mode: "count",
-          qty: Math.max(1, Number(entry.qty || 1)),
-          unit: "pcs",
-          par: 1,
-          status: "Full",
-          expiry: entry.expiry,
-          unopenedExpiry: entry.expiry,
-          opened: false,
-          openedAt: "",
-          staple: false,
-          hideFromShopping: false,
-          createdAt: nowIso,
-          updatedAt: nowIso
-        });
+        const cleanName = entry.name.trim();
+        processedNames.push(cleanName);
+        const dup = findDuplicateInventoryItem(cleanName, entry.zone);
+        if (dup) {
+          if (!createdIds.has(dup.id) && !prevSnapshots.has(dup.id)) {
+            prevSnapshots.set(dup.id, { ...dup });
+          }
+          const wasQueued = isQueuedForShopping(dup);
+          const merged = buildMergedInventoryItem(dup, {
+            qty: Math.max(1, Number(entry.qty || 1)),
+            expiry: entry.expiry
+          });
+          if (wasQueued && !isQueuedForShopping(merged)) autoCheckedOff++;
+          upsertItem(merged);
+          mergedCount++;
+        } else {
+          const newId = "rcpt-" + Date.now() + "-" + idx;
+          createdIds.add(newId);
+          upsertItem({
+            id: newId,
+            name: cleanName,
+            zone: entry.zone,
+            category: entry.category,
+            mode: "count",
+            qty: Math.max(1, Number(entry.qty || 1)),
+            unit: "pcs",
+            par: 1,
+            status: "Full",
+            expiry: entry.expiry,
+            unopenedExpiry: entry.expiry,
+            opened: false,
+            openedAt: "",
+            staple: false,
+            hideFromShopping: false,
+            createdAt: nowIso,
+            updatedAt: nowIso
+          });
+          addedCount++;
+        }
       });
+
+      const removedManual = checkoffManualShopForNames(processedNames);
+      const totalCheckedOff = autoCheckedOff + removedManual.length;
+
       closeReceiptModal();
-      showToast(`Imported ${toAdd.length} receipt item${toAdd.length === 1 ? "" : "s"}!`);
+
+      const parts = [];
+      if (mergedCount) parts.push(`${mergedCount} merged`);
+      if (addedCount) parts.push(`${addedCount} added`);
+      if (totalCheckedOff) parts.push(`✓ ${totalCheckedOff} checked off Shopping List`);
+      showToast(`Receipt: ${parts.join(" • ")}`, () => {
+        createdIds.forEach(id => deleteItemSilent(id));
+        prevSnapshots.forEach(snap => upsertItem(snap));
+        removedManual.forEach(entry => saveManualShopItem(entry));
+        renderAll();
+      });
     }
 
     // =========================================================
@@ -2777,6 +3006,7 @@ ${rawText}`;
       document.getElementById("f-expiry").value = nextIso;
       modalUnopenedExpiry = nextIso;
       if (showBanner) showExpirySuggestion(days, zone, label, note);
+      updateAddModalMergeHint();
     }
 
     function openAddModal(prefill = null) {
@@ -2806,6 +3036,7 @@ ${rawText}`;
       }
       toggleQuantityFields();
       applyAutoExpiration(Boolean(prefill && prefill.name));
+      updateAddModalMergeHint();
       document.getElementById("add-modal").classList.remove("hidden");
     }
 
@@ -2815,6 +3046,7 @@ ${rawText}`;
       openAddModal();
       document.getElementById("add-modal-title").textContent = "Edit Item";
       document.getElementById("f-id").value = item.id;
+      document.getElementById("f-barcode").value = item.barcode || "";
       document.getElementById("f-name").value = item.name;
       document.getElementById("f-zone").value = item.zone;
       document.getElementById("f-category").value = item.category;
@@ -2828,6 +3060,7 @@ ${rawText}`;
       document.getElementById("f-staple").checked = Boolean(item.staple);
       modalUnopenedExpiry = item.unopenedExpiry || item.expiry || "";
       toggleQuantityFields();
+      updateAddModalMergeHint();
     }
 
     function closeAddModal() {
@@ -2837,36 +3070,76 @@ ${rawText}`;
 
     function saveItemForm(e) {
       e.preventDefault();
-      const id = document.getElementById("f-id").value || ("item-" + Date.now());
-      const existing = inventoryItems.find(x => x.id === id);
-      const prevExisting = existing ? { ...existing } : null;
-      const isOpened = Boolean(document.getElementById("f-opened").checked);
+      const formId = document.getElementById("f-id").value;
+      const existingById = formId ? inventoryItems.find(x => x.id === formId) : null;
+      const nameVal = document.getElementById("f-name").value.trim();
+      const zoneVal = document.getElementById("f-zone").value;
+      const barcodeVal = (document.getElementById("f-barcode")?.value || "").trim();
       const expiryVal = document.getElementById("f-expiry").value;
+      const qtyVal = Number(document.getElementById("f-qty").value || 0);
+      const isOpened = Boolean(document.getElementById("f-opened").checked);
       const nowIso = new Date().toISOString();
+
+      // Smart duplicate merge when adding/scanning a new item that already exists
+      if (!existingById) {
+        const dup = findDuplicateInventoryItem(nameVal, zoneVal, barcodeVal);
+        if (dup) {
+          const prevDup = { ...dup };
+          const wasQueued = isQueuedForShopping(dup);
+          const merged = buildMergedInventoryItem(dup, {
+            qty: Math.max(1, qtyVal || 1),
+            expiry: expiryVal,
+            barcode: barcodeVal
+          });
+          upsertItem(merged);
+          const removedManual = checkoffManualShopForNames([merged.name, nameVal]);
+          const checkedOff = (wasQueued && !isQueuedForShopping(merged) ? 1 : 0) + removedManual.length;
+          closeAddModal();
+          const stockLabel = merged.mode === "count" ? `${merged.qty} ${merged.unit}` : merged.status;
+          const shopSuffix = checkedOff ? " • ✓ Checked off Shopping List" : "";
+          showToast(`Merged into ${merged.name} (${stockLabel})${shopSuffix}`, () => {
+            upsertItem(prevDup);
+            removedManual.forEach(entry => saveManualShopItem(entry));
+            renderAll();
+          });
+          return;
+        }
+      }
+
+      const id = formId || ("item-" + Date.now());
+      const prevExisting = existingById ? { ...existingById } : null;
 
       const item = {
         id,
-        name: document.getElementById("f-name").value.trim(),
-        zone: document.getElementById("f-zone").value,
+        name: nameVal,
+        barcode: barcodeVal || existingById?.barcode || "",
+        zone: zoneVal,
         category: document.getElementById("f-category").value,
         mode: document.getElementById("f-mode").value,
         expiry: expiryVal,
-        qty: Number(document.getElementById("f-qty").value || 0),
-        unit: existing?.unit || "pcs",
+        qty: qtyVal,
+        unit: existingById?.unit || "pcs",
         par: Number(document.getElementById("f-par").value || 0),
         status: document.getElementById("f-status").value,
         opened: isOpened,
-        openedAt: isOpened ? (existing?.openedAt || todayISO()) : "",
-        unopenedExpiry: isOpened ? (modalUnopenedExpiry || existing?.unopenedExpiry || expiryVal) : expiryVal,
+        openedAt: isOpened ? (existingById?.openedAt || todayISO()) : "",
+        unopenedExpiry: isOpened ? (modalUnopenedExpiry || existingById?.unopenedExpiry || expiryVal) : expiryVal,
         staple: document.getElementById("f-staple").checked,
         hideFromShopping: false,
-        createdAt: existing?.createdAt || nowIso,
+        createdAt: existingById?.createdAt || nowIso,
         updatedAt: nowIso
       };
       upsertItem(item);
+      const removedManual = !prevExisting ? checkoffManualShopForNames([item.name]) : [];
       closeAddModal();
       if (prevExisting) {
         showToast(`Updated ${item.name}`, () => upsertItem(prevExisting));
+      } else if (removedManual.length) {
+        showToast(`Saved ${item.name} • ✓ Checked off Shopping List`, () => {
+          deleteItemSilent(item.id);
+          removedManual.forEach(entry => saveManualShopItem(entry));
+          renderAll();
+        });
       } else {
         showToast(`Saved ${item.name}`);
       }
@@ -2903,7 +3176,12 @@ ${rawText}`;
       const prev = document.getElementById("bulk-preview");
       prev.innerHTML = lines.map(l => {
         const p = parseBulkLine(l);
-        return `<div>&bull; <b>${escapeHtml(p.name)}</b> (${p.qty}) → ${p.zone} / ${p.category}</div>`;
+        const dup = findDuplicateInventoryItem(p.name, p.zone);
+        const checksOff = Boolean((dup && isQueuedForShopping(dup)) || findMatchingManualShopItems(p.name).length);
+        const tags = [];
+        if (dup) tags.push(`<span class="text-indigo-400 font-bold">🔁 Merge</span>`);
+        if (checksOff) tags.push(`<span class="text-emerald-500 font-bold">🛒 Checks off list</span>`);
+        return `<div>&bull; <b>${escapeHtml(p.name)}</b> (${p.qty}) → ${p.zone} / ${p.category}${tags.length ? " " + tags.join(" ") : ""}</div>`;
       }).join("");
     }
 
@@ -2911,20 +3189,57 @@ ${rawText}`;
       const lines = document.getElementById("bulk-textarea").value.split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) return;
       const nowIso = new Date().toISOString();
+      const prevSnapshots = new Map();
+      const createdIds = new Set();
+      let mergedCount = 0;
+      let addedCount = 0;
+      let autoCheckedOff = 0;
+      const processedNames = [];
+
       lines.forEach((line, idx) => {
         const p = parseBulkLine(line);
-        upsertItem({
-          id: "bulk-" + Date.now() + "-" + idx,
-          name: p.name, zone: p.zone, category: p.category,
-          mode: "count", qty: p.qty, unit: "pcs", par: 1,
-          status: "Full", expiry: p.expiry, unopenedExpiry: p.expiry,
-          opened: false, openedAt: "",
-          staple: false, hideFromShopping: false,
-          createdAt: nowIso, updatedAt: nowIso
-        });
+        processedNames.push(p.name);
+        const dup = findDuplicateInventoryItem(p.name, p.zone);
+        if (dup) {
+          if (!createdIds.has(dup.id) && !prevSnapshots.has(dup.id)) {
+            prevSnapshots.set(dup.id, { ...dup });
+          }
+          const wasQueued = isQueuedForShopping(dup);
+          const merged = buildMergedInventoryItem(dup, { qty: p.qty, expiry: p.expiry });
+          if (wasQueued && !isQueuedForShopping(merged)) autoCheckedOff++;
+          upsertItem(merged);
+          mergedCount++;
+        } else {
+          const newId = "bulk-" + Date.now() + "-" + idx;
+          createdIds.add(newId);
+          upsertItem({
+            id: newId,
+            name: p.name, zone: p.zone, category: p.category,
+            mode: "count", qty: p.qty, unit: "pcs", par: 1,
+            status: "Full", expiry: p.expiry, unopenedExpiry: p.expiry,
+            opened: false, openedAt: "",
+            staple: false, hideFromShopping: false,
+            createdAt: nowIso, updatedAt: nowIso
+          });
+          addedCount++;
+        }
       });
+
+      const removedManual = checkoffManualShopForNames(processedNames);
+      const totalCheckedOff = autoCheckedOff + removedManual.length;
+
       closeBulkModal();
-      showToast(`Imported ${lines.length} items!`);
+
+      const parts = [];
+      if (mergedCount) parts.push(`${mergedCount} merged`);
+      if (addedCount) parts.push(`${addedCount} added`);
+      if (totalCheckedOff) parts.push(`✓ ${totalCheckedOff} checked off Shopping List`);
+      showToast(`Bulk import: ${parts.join(" • ")}`, () => {
+        createdIds.forEach(id => deleteItemSilent(id));
+        prevSnapshots.forEach(snap => upsertItem(snap));
+        removedManual.forEach(entry => saveManualShopItem(entry));
+        renderAll();
+      });
     }
 
     function openSetupModal() {
@@ -2966,6 +3281,20 @@ ${rawText}`;
     }
 
     async function lookupOpenFoodFacts(barcode) {
+      const cleanCode = String(barcode || "").trim();
+      const existingByCode = cleanCode
+        ? inventoryItems.find(x => x.barcode && String(x.barcode).trim() === cleanCode)
+        : null;
+      if (existingByCode) {
+        openAddModal({
+          name: existingByCode.name,
+          zone: existingByCode.zone,
+          category: existingByCode.category,
+          barcode: cleanCode
+        });
+        showToast(`Matched "${existingByCode.name}" in ${existingByCode.zone} — save to merge & restock`);
+        return;
+      }
       showToast(`Looking up ${barcode}...`);
       try {
         const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`);
