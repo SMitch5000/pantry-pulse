@@ -111,6 +111,13 @@
     .scan-laser {
       animation: scanLaser 2.2s ease-in-out infinite;
     }
+    @keyframes toastShrink {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    .toast-bar-animate {
+      animation: toastShrink 5s linear forwards;
+    }
     #reader video {
       border-radius: 1rem;
       object-fit: cover !important;
@@ -228,7 +235,7 @@
   </div>
 
   <!-- Main Content Area -->
-  <main id="main-container" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-20">
+  <main id="main-container" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-24">
 
     <!-- ==================== DASHBOARD VIEW ==================== -->
     <section id="dashboard-view" class="space-y-5">
@@ -280,9 +287,9 @@
         </div>
       </div>
 
-      <!-- Tabs & Search Bar -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+      <!-- Tabs, Sort Control & Search Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
           <button onclick="setActiveTab('all')" data-tab="all" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">All</button>
           <button onclick="setActiveTab('Fridge')" data-tab="Fridge" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">❄️ Fridge</button>
           <button onclick="setActiveTab('Freezer')" data-tab="Freezer" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🧊 Freezer</button>
@@ -291,9 +298,22 @@
           <button onclick="setActiveTab('low')" data-tab="low" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">⚠️ Low / Out</button>
           <button onclick="setActiveTab('shopping')" data-tab="shopping" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🛒 Shopping <span id="tab-shop-count" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-500">0</span></button>
         </div>
-        <div class="relative w-full md:w-72">
-          <input id="search-input" type="text" oninput="renderAll()" placeholder="Search items, categories..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <div class="flex items-center gap-2 w-full lg:w-auto">
+          <div id="sort-control-wrap" class="relative shrink-0">
+            <select id="sort-select" onchange="setSortOrder(this.value)" aria-label="Sort inventory" title="Sort inventory" class="pl-3 pr-7 py-2 rounded-xl bg-white/80 dark:bg-slate-900/90 border border-slate-300/70 dark:border-white/10 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 cursor-pointer">
+              <option value="expiry_asc">⏰ Expiring Soonest</option>
+              <option value="opened_first">🔓 Opened First</option>
+              <option value="low_first">⚠️ Low Stock First</option>
+              <option value="name_asc">🔤 Name (A–Z)</option>
+              <option value="category_asc">🏷️ Category</option>
+              <option value="zone_asc">📍 Storage Zone</option>
+              <option value="recent_desc">🕒 Recently Added</option>
+            </select>
+          </div>
+          <div class="relative flex-1 lg:w-64">
+            <input id="search-input" type="text" oninput="renderAll()" placeholder="Search items, categories..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
         </div>
       </div>
 
@@ -461,10 +481,16 @@
           </select>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 pt-1">
-          <input id="f-staple" type="checkbox" class="rounded accent-emerald-500 w-4 h-4" />
-          Pin to 1-Tap Quick Deplete Staples
-        </label>
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-300 cursor-pointer">
+            <input id="f-opened" type="checkbox" onchange="handleModalOpenedToggle()" class="rounded accent-amber-500 w-4 h-4" />
+            🔓 Opened (auto-adjusts shelf life)
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input id="f-staple" type="checkbox" class="rounded accent-emerald-500 w-4 h-4" />
+            Pin to 1-Tap Quick Deplete Staples
+          </label>
+        </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAddModal()" class="btn-tactile px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold">Cancel</button>
@@ -520,7 +546,7 @@
 
       <!-- Paste Digital Receipt Panel -->
       <div id="receipt-text-panel" class="hidden space-y-2.5">
-        <textarea id="receipt-textarea" rows="5" placeholder="Paste receipt text from Publix, Walmart, Target, Instacart, etc.&#10;Example:&#10;BNLS CHKN THGH 2.45 LB   $7.89&#10;2 x LARGE EGGS 12CT      $6.98&#10;FRANK REDHOT BUFFALO     $3.49&#10;SUBTOTAL                 $18.36&#10;TAX                      $1.28" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+        <textarea id="receipt-textarea" rows="5" placeholder="Paste receipt text from Publix, Walmart, Target, Instacart, etc.&#10;Example:&#10;BNLS CHKN THGH 2.45 LB $7.89&#10;2 x LARGE EGGS 12CT $6.98&#10;FRANK REDHOT BUFFALO $3.49&#10;SUBTOTAL $18.36&#10;TAX $1.28" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-[11px] text-slate-500 dark:text-slate-400">Uses Gemini AI when configured, or built-in offline parser otherwise.</span>
           <button type="button" onclick="parseReceiptTextAction()" class="btn-tactile px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">✨ Extract Items</button>
@@ -731,8 +757,18 @@ service cloud.firestore {
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
+  <!-- Interactive Toast Notification with 5-Second Undo -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-200 overflow-hidden border border-white/10 dark:border-slate-900/10">
+    <div class="flex items-center gap-3 px-4 py-2.5">
+      <span id="toast-msg" class="truncate max-w-[65vw] sm:max-w-md"></span>
+      <button type="button" id="toast-undo-btn" onclick="executePendingUndo()" class="hidden btn-tactile shrink-0 px-3 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm">
+        ↩ Undo
+      </button>
+    </div>
+    <div id="toast-progress-wrap" class="hidden w-full h-1 bg-white/15 dark:bg-slate-900/15">
+      <div id="toast-progress-bar" class="h-full bg-emerald-400 dark:bg-emerald-600"></div>
+    </div>
+  </div>
 
   <!-- ==================== MAIN APPLICATION SCRIPT ==================== -->
   <script type="module">
@@ -770,6 +806,7 @@ service cloud.firestore {
     // =========================================================
     const STORAGE_KEY_THEME = "pantrypulse_theme";
     const STORAGE_KEY_GEMINI_KEY = "pantrypulse_gemini_api_key";
+    const STORAGE_KEY_SORT = "pantrypulse_sort_order";
 
     let auth = null;
     let db = null;
@@ -781,6 +818,7 @@ service cloud.firestore {
     let unsubUsers = null;
     let cloudActive = false;
     let activeTab = "all";
+    let sortOrder = "expiry_asc";
     let currentView = "dashboard";
     let isKioskWidget = false;
     let deferredPwaPrompt = null;
@@ -797,9 +835,13 @@ service cloud.firestore {
     let currentSuggestedFood = null;
     let searchDebounceTimer = null;
     let aiDebounceTimer = null;
+    let modalUnopenedExpiry = "";
 
     let receiptMode = "photo";
     let receiptParsedItems = [];
+
+    let toastTimer = null;
+    let pendingUndoAction = null;
 
     const CATEGORY_EMOJIS = {
       "Meat & Poultry": "🍗",
@@ -814,12 +856,44 @@ service cloud.firestore {
 
     const VALID_ZONES = ["Fridge", "Freezer", "Pantry"];
     const VALID_CATEGORIES = Object.keys(CATEGORY_EMOJIS);
+    const VALID_SORT_ORDERS = ["expiry_asc", "opened_first", "low_first", "name_asc", "category_asc", "zone_asc", "recent_desc"];
 
     const SHELF_LIFE_DAYS = {
       Fridge:  { "Meat & Poultry": 3, "Dairy & Eggs": 14, "Produce": 6, "Sauces & Spices": 90, "Grains & Dry": 14, "Beverages": 14, "Frozen Meals": 3, "Other": 10 },
       Freezer: { "Meat & Poultry": 180, "Dairy & Eggs": 60, "Produce": 120, "Sauces & Spices": 180, "Grains & Dry": 180, "Beverages": 90, "Frozen Meals": 150, "Other": 120 },
       Pantry:  { "Meat & Poultry": 180, "Dairy & Eggs": 30, "Produce": 7, "Sauces & Spices": 240, "Grains & Dry": 365, "Beverages": 180, "Frozen Meals": 90, "Other": 180 }
     };
+
+    // Opened shelf life fallback by zone & category
+    const OPENED_SHELF_LIFE_DAYS = {
+      Fridge:  { "Meat & Poultry": 2, "Dairy & Eggs": 7, "Produce": 4, "Sauces & Spices": 45, "Grains & Dry": 7, "Beverages": 7, "Frozen Meals": 2, "Other": 5 },
+      Freezer: { "Meat & Poultry": 90, "Dairy & Eggs": 30, "Produce": 60, "Sauces & Spices": 90, "Grains & Dry": 90, "Beverages": 60, "Frozen Meals": 60, "Other": 60 },
+      Pantry:  { "Meat & Poultry": 3, "Dairy & Eggs": 7, "Produce": 3, "Sauces & Spices": 90, "Grains & Dry": 60, "Beverages": 7, "Frozen Meals": 7, "Other": 30 }
+    };
+
+    // Keyword-specific opened shelf life overrides (in days)
+    const OPENED_KEYWORD_RULES = [
+      { regex: /broth|stock|bone broth/i, days: 4 },
+      { regex: /deli|lunch\s*meat|sliced turkey|sliced ham|salami/i, days: 4 },
+      { regex: /chicken|beef|pork|steak|salmon|fish|shrimp|ground|turkey/i, days: 2 },
+      { regex: /bacon|sausage|brat/i, days: 5 },
+      { regex: /milk|cream|half\s*&?\s*half/i, days: 7 },
+      { regex: /yogurt|sour cream|cottage cheese/i, days: 7 },
+      { regex: /cream cheese/i, days: 10 },
+      { regex: /shredded cheese/i, days: 10 },
+      { regex: /cheese/i, days: 21 },
+      { regex: /butter/i, days: 30 },
+      { regex: /egg/i, days: 21 },
+      { regex: /salsa|marinara|pasta sauce|tomato sauce|pesto|guacamole|hummus/i, days: 5 },
+      { regex: /ranch|mayo|mayonnaise|dressing|aioli/i, days: 30 },
+      { regex: /ketchup|bbq|buffalo|redhot|mustard|teriyaki/i, days: 60 },
+      { regex: /soy sauce|hot sauce|worcestershire|olive oil|vinegar/i, days: 180 },
+      { regex: /juice|lemonade|tea|coffee/i, days: 7 },
+      { regex: /soda|sparkling/i, days: 3 },
+      { regex: /spinach|lettuce|salad|greens|berry|berries|strawberry|blueberry/i, days: 4 },
+      { regex: /bread|bun|roll|bagel/i, days: 5 },
+      { regex: /tortilla|pita|wrap/i, days: 7 }
+    ];
 
     const SMART_FOOD_DB = [
       { name: "Boneless Chicken Thighs", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 2, Freezer: 270, Pantry: 2 } },
@@ -884,20 +958,47 @@ service cloud.firestore {
       return d.toISOString().split("T")[0];
     }
 
+    function todayISO() {
+      return addDaysISO(0);
+    }
+
     function formatShortDate(iso) {
       if (!iso) return "";
       const d = new Date(iso + "T00:00:00");
       return d.toLocaleDateString([], { month: "short", day: "numeric" });
     }
 
+    function getOpenedShelfLifeDays(name, zone, category) {
+      const cleanName = String(name || "");
+      if (zone !== "Freezer") {
+        for (const rule of OPENED_KEYWORD_RULES) {
+          if (rule.regex.test(cleanName)) return rule.days;
+        }
+      }
+      return (OPENED_SHELF_LIFE_DAYS[zone] && OPENED_SHELF_LIFE_DAYS[zone][category]) || 7;
+    }
+
+    function getItemTimestamp(item) {
+      if (item.updatedAt) {
+        const t = Date.parse(item.updatedAt);
+        if (!Number.isNaN(t)) return t;
+      }
+      if (item.createdAt) {
+        const t = Date.parse(item.createdAt);
+        if (!Number.isNaN(t)) return t;
+      }
+      const match = String(item.id || "").match(/(\d{13})/);
+      return match ? Number(match[1]) : 0;
+    }
+
     function getStarterItems() {
       return [
-        { id: "seed-1", name: "Boneless Chicken Thighs", zone: "Fridge", category: "Meat & Poultry", mode: "count", qty: 4, unit: "pcs", par: 2, status: "Full", expiry: addDaysISO(2), staple: true },
-        { id: "seed-2", name: "Large Eggs", zone: "Fridge", category: "Dairy & Eggs", mode: "count", qty: 12, unit: "pcs", par: 6, status: "Full", expiry: addDaysISO(18), staple: true },
-        { id: "seed-3", name: "Spicy Buffalo Sauce", zone: "Fridge", category: "Sauces & Spices", mode: "status", qty: 1, unit: "pcs", par: 1, status: "Low", expiry: addDaysISO(75), staple: true },
-        { id: "seed-4", name: "Frozen Edamame", zone: "Freezer", category: "Produce", mode: "count", qty: 3, unit: "pcs", par: 1, status: "Full", expiry: addDaysISO(120), staple: false },
-        { id: "seed-5", name: "Greek Yellow Rice", zone: "Pantry", category: "Grains & Dry", mode: "count", qty: 2, unit: "pcs", par: 2, status: "Full", expiry: addDaysISO(240), staple: true },
-        { id: "seed-6", name: "Fresh Broccoli Crowns", zone: "Fridge", category: "Produce", mode: "count", qty: 2, unit: "pcs", par: 1, status: "Full", expiry: addDaysISO(3), staple: false }
+        { id: "seed-1", name: "Boneless Chicken Thighs", zone: "Fridge", category: "Meat & Poultry", mode: "count", qty: 4, unit: "pcs", par: 2, status: "Full", expiry: addDaysISO(2), staple: true, opened: false },
+        { id: "seed-2", name: "Large Eggs", zone: "Fridge", category: "Dairy & Eggs", mode: "count", qty: 12, unit: "pcs", par: 6, status: "Full", expiry: addDaysISO(18), staple: true, opened: false },
+        { id: "seed-3", name: "Spicy Buffalo Sauce", zone: "Fridge", category: "Sauces & Spices", mode: "status", qty: 1, unit: "pcs", par: 1, status: "Low", expiry: addDaysISO(75), staple: true, opened: true, openedAt: addDaysISO(-5), unopenedExpiry: addDaysISO(150) },
+        { id: "seed-4", name: "Frozen Edamame", zone: "Freezer", category: "Produce", mode: "count", qty: 3, unit: "pcs", par: 1, status: "Full", expiry: addDaysISO(120), staple: false, opened: false },
+        { id: "seed-5", name: "Greek Yellow Rice", zone: "Pantry", category: "Grains & Dry", mode: "count", qty: 2, unit: "pcs", par: 2, status: "Full", expiry: addDaysISO(240), staple: true, opened: false },
+        { id: "seed-6", name: "Fresh Broccoli Crowns", zone: "Fridge", category: "Produce", mode: "count", qty: 2, unit: "pcs", par: 1, status: "Full", expiry: addDaysISO(3), staple: false, opened: false }
       ];
     }
 
@@ -1122,20 +1223,62 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 5. HELPERS (Toast, Theme, ViewMode, Dates, PWA)
+    // 5. HELPERS (Toast + 5s Undo, Theme, ViewMode, Sort, Dates, PWA)
     // =========================================================
-    let toastTimer = null;
-    function showToast(msg) {
+    function hideToast() {
       const el = document.getElementById("toast");
       if (!el) return;
-      el.textContent = msg;
+      el.classList.remove("opacity-100", "pointer-events-auto");
+      el.classList.add("opacity-0", "pointer-events-none");
+      pendingUndoAction = null;
+    }
+
+    function showToast(msg, undoCallback = null) {
+      const el = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-msg");
+      const undoBtn = document.getElementById("toast-undo-btn");
+      const progWrap = document.getElementById("toast-progress-wrap");
+      const progBar = document.getElementById("toast-progress-bar");
+      if (!el || !msgEl) return;
+
+      clearTimeout(toastTimer);
+      pendingUndoAction = typeof undoCallback === "function" ? undoCallback : null;
+      msgEl.textContent = msg;
+
+      if (pendingUndoAction) {
+        undoBtn?.classList.remove("hidden");
+        progWrap?.classList.remove("hidden");
+        if (progBar) {
+          progBar.classList.remove("toast-bar-animate");
+          void progBar.offsetWidth; // Force reflow to restart 5s bar animation
+          progBar.classList.add("toast-bar-animate");
+        }
+        el.classList.remove("pointer-events-none");
+        el.classList.add("pointer-events-auto");
+      } else {
+        undoBtn?.classList.add("hidden");
+        progWrap?.classList.add("hidden");
+        progBar?.classList.remove("toast-bar-animate");
+        el.classList.remove("pointer-events-auto");
+        el.classList.add("pointer-events-none");
+      }
+
       el.classList.remove("opacity-0");
       el.classList.add("opacity-100");
-      clearTimeout(toastTimer);
+
+      const duration = pendingUndoAction ? 5000 : 2800;
       toastTimer = setTimeout(() => {
-        el.classList.remove("opacity-100");
-        el.classList.add("opacity-0");
-      }, 2800);
+        hideToast();
+      }, duration);
+    }
+
+    function executePendingUndo() {
+      if (typeof pendingUndoAction !== "function") return;
+      const fn = pendingUndoAction;
+      clearTimeout(toastTimer);
+      pendingUndoAction = null;
+      fn();
+      showToast("Action undone!");
     }
 
     function setSyncBadge(state, label, detail) {
@@ -1260,6 +1403,15 @@ service cloud.firestore {
 
     function setActiveTab(tab) {
       activeTab = tab;
+      renderAll();
+    }
+
+    function setSortOrder(order) {
+      if (!VALID_SORT_ORDERS.includes(order)) return;
+      sortOrder = order;
+      localStorage.setItem(STORAGE_KEY_SORT, sortOrder);
+      const selectEl = document.getElementById("sort-select");
+      if (selectEl && selectEl.value !== sortOrder) selectEl.value = sortOrder;
       renderAll();
     }
 
@@ -1437,15 +1589,16 @@ service cloud.firestore {
     }
 
     async function upsertItem(item) {
-      const idx = inventoryItems.findIndex(x => x.id === item.id);
-      if (idx >= 0) inventoryItems[idx] = item;
-      else inventoryItems.unshift(item);
+      const payload = { ...item, updatedAt: item.updatedAt || new Date().toISOString() };
+      const idx = inventoryItems.findIndex(x => x.id === payload.id);
+      if (idx >= 0) inventoryItems[idx] = payload;
+      else inventoryItems.unshift(payload);
       saveLocalCache();
       renderAll();
 
       if (cloudActive && db) {
         try {
-          await setDoc(getItemDocRef(item.id), item);
+          await setDoc(getItemDocRef(payload.id), payload);
         } catch (err) {
           console.error("Cloud save failed:", err);
           showToast("Saved locally (Cloud write error)");
@@ -1454,10 +1607,14 @@ service cloud.firestore {
     }
 
     async function removeItem(id) {
+      const snapshot = inventoryItems.find(x => x.id === id);
+      if (!snapshot) return;
+      const cloned = { ...snapshot };
+
       inventoryItems = inventoryItems.filter(x => x.id !== id);
       saveLocalCache();
       renderAll();
-      showToast("Item removed");
+      showToast(`Deleted "${cloned.name}"`, () => upsertItem(cloned));
 
       if (cloudActive && db) {
         try {
@@ -1482,10 +1639,15 @@ service cloud.firestore {
     }
 
     async function removeManualShopItem(id) {
+      const snapshot = manualShoppingItems.find(x => x.id === id);
+      if (!snapshot) return;
+      const cloned = { ...snapshot };
+
       manualShoppingItems = manualShoppingItems.filter(x => x.id !== id);
       saveLocalCache();
       renderAll();
-      showToast("Removed from Shopping List");
+      showToast(`Removed "${cloned.name}" from Shopping List`, () => saveManualShopItem(cloned));
+
       if (cloudActive && db) {
         try {
           await deleteDoc(getShopDocRef(id));
@@ -1496,58 +1658,114 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 7. ITEM ACTIONS
+    // 7. ITEM ACTIONS (All Wired with 5-Second Undo)
     // =========================================================
     function adjustCount(id, delta) {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
+      const prev = { ...item };
       const nextQty = Math.max(0, Number(item.qty || 0) + delta);
+      if (nextQty === Number(item.qty || 0)) return;
       upsertItem({ ...item, qty: nextQty, hideFromShopping: false });
-      if (nextQty <= Number(item.par || 0)) showToast(`${item.name} queued on Shopping List`);
+      if (nextQty <= Number(item.par || 0)) {
+        showToast(`${item.name} (${nextQty}) queued on Shopping List`, () => upsertItem(prev));
+      } else if (delta < 0) {
+        showToast(`${item.name}: ${nextQty} ${item.unit} left`, () => upsertItem(prev));
+      } else {
+        showToast(`${item.name}: ${nextQty} ${item.unit}`, () => upsertItem(prev));
+      }
     }
 
     function setItemStatus(id, status) {
       const item = inventoryItems.find(x => x.id === id);
-      if (!item) return;
+      if (!item || item.status === status) return;
+      const prev = { ...item };
       upsertItem({ ...item, status, hideFromShopping: false });
-      if (status === "Low" || status === "Out") showToast(`${item.name} queued on Shopping List`);
+      if (status === "Low" || status === "Out") {
+        showToast(`${item.name} marked ${status} → Shopping List`, () => upsertItem(prev));
+      } else {
+        showToast(`${item.name} set to ${status}`, () => upsertItem(prev));
+      }
     }
 
     function markItemOut(id) {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
-      if (item.mode === "status") setItemStatus(id, "Out");
-      else upsertItem({ ...item, qty: 0, hideFromShopping: false });
-      showToast(`${item.name} marked Out → Shopping List`);
+      const prev = { ...item };
+      if (item.mode === "status") {
+        upsertItem({ ...item, status: "Out", hideFromShopping: false });
+      } else {
+        upsertItem({ ...item, qty: 0, hideFromShopping: false });
+      }
+      showToast(`${item.name} marked Out → Shopping List`, () => upsertItem(prev));
+    }
+
+    function toggleItemOpened(id) {
+      const item = inventoryItems.find(x => x.id === id);
+      if (!item) return;
+      const prev = { ...item };
+
+      if (!item.opened) {
+        const openedDays = getOpenedShelfLifeDays(item.name, item.zone, item.category);
+        const openedExpiry = addDaysISO(openedDays);
+        const currentExpiry = item.expiry || openedExpiry;
+        // Never extend an item's expiration date when opening it
+        const nextExpiry = currentExpiry && currentExpiry < openedExpiry ? currentExpiry : openedExpiry;
+
+        upsertItem({
+          ...item,
+          opened: true,
+          openedAt: todayISO(),
+          unopenedExpiry: item.unopenedExpiry || currentExpiry,
+          expiry: nextExpiry
+        });
+        showToast(`🔓 Opened ${item.name} — expires ${formatShortDate(nextExpiry)} (${Math.max(0, daysUntil(nextExpiry))}d)`, () => upsertItem(prev));
+      } else {
+        const restoredExpiry = item.unopenedExpiry || item.expiry;
+        upsertItem({
+          ...item,
+          opened: false,
+          openedAt: "",
+          expiry: restoredExpiry
+        });
+        showToast(`Marked ${item.name} unopened (expiry restored)`, () => upsertItem(prev));
+      }
     }
 
     function dismissFromShopping(id) {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
+      const prev = { ...item };
       upsertItem({ ...item, hideFromShopping: true });
-      showToast(`Removed ${item.name} from Shopping List`);
+      showToast(`Removed ${item.name} from Shopping List`, () => upsertItem(prev));
     }
 
     function moveToFridgeThaw(id) {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
+      const prev = { ...item };
       upsertItem({ ...item, zone: "Fridge", expiry: addDaysISO(3) });
-      showToast(`${item.name} moved to Fridge (3-day thaw timer)`);
+      showToast(`${item.name} moved to Fridge (3-day thaw timer)`, () => upsertItem(prev));
     }
 
     function restockFromShopping(id) {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
+      const prev = { ...item };
       const days = (SHELF_LIFE_DAYS[item.zone] && SHELF_LIFE_DAYS[item.zone][item.category]) || 14;
+      const freshExpiry = addDaysISO(days);
       const updated = {
         ...item,
-        expiry: addDaysISO(days),
+        expiry: freshExpiry,
+        unopenedExpiry: freshExpiry,
+        opened: false,
+        openedAt: "",
         status: "Full",
         hideFromShopping: false,
         qty: item.mode === "count" ? Math.max(Number(item.par || 1) * 2, Number(item.qty || 0) + 1) : item.qty
       };
       upsertItem(updated);
-      showToast(`Restocked ${item.name} into ${item.zone}`);
+      showToast(`Restocked ${item.name} into ${item.zone}`, () => upsertItem(prev));
     }
 
     function addManualShoppingItem() {
@@ -1565,16 +1783,60 @@ service cloud.firestore {
         .sort((a, b) => daysUntil(a.expiry) - daysUntil(b.expiry));
       const lines = fridgeItems.map(i => {
         const d = daysUntil(i.expiry);
+        const openedTag = i.opened ? " [opened]" : "";
         const tag = d <= 3 ? ` (use in ${Math.max(0, d)}d!)` : "";
-        return `- ${i.name}${tag}`;
+        return `- ${i.name}${openedTag}${tag}`;
       });
       const text = "What can I cook with these fridge items?\n" + (lines.length ? lines.join("\n") : "- (Fridge is empty)");
       navigator.clipboard?.writeText(text).then(() => showToast("Fridge list copied for meal ideas!"));
     }
 
     // =========================================================
-    // 8. RENDERING
+    // 8. SORTING & RENDERING
     // =========================================================
+    function sortInventoryList(items) {
+      const zoneRank = { Fridge: 0, Freezer: 1, Pantry: 2 };
+      const list = [...items];
+
+      list.sort((a, b) => {
+        if (sortOrder === "name_asc") {
+          return String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" });
+        }
+        if (sortOrder === "opened_first") {
+          const oa = a.opened ? 0 : 1;
+          const ob = b.opened ? 0 : 1;
+          if (oa !== ob) return oa - ob;
+          return daysUntil(a.expiry) - daysUntil(b.expiry);
+        }
+        if (sortOrder === "low_first") {
+          const la = isLowOrOut(a) ? 0 : 1;
+          const lb = isLowOrOut(b) ? 0 : 1;
+          if (la !== lb) return la - lb;
+          return daysUntil(a.expiry) - daysUntil(b.expiry);
+        }
+        if (sortOrder === "category_asc") {
+          const catCmp = String(a.category || "").localeCompare(String(b.category || ""));
+          if (catCmp !== 0) return catCmp;
+          return daysUntil(a.expiry) - daysUntil(b.expiry);
+        }
+        if (sortOrder === "zone_asc") {
+          const za = zoneRank[a.zone] ?? 9;
+          const zb = zoneRank[b.zone] ?? 9;
+          if (za !== zb) return za - zb;
+          return daysUntil(a.expiry) - daysUntil(b.expiry);
+        }
+        if (sortOrder === "recent_desc") {
+          const diff = getItemTimestamp(b) - getItemTimestamp(a);
+          if (diff !== 0) return diff;
+          return daysUntil(a.expiry) - daysUntil(b.expiry);
+        }
+        // Default: expiry_asc
+        return daysUntil(a.expiry) - daysUntil(b.expiry);
+      });
+
+      return list;
+    }
+
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
@@ -1584,8 +1846,10 @@ service cloud.firestore {
       if (d < 0) return { label: `Expired ${Math.abs(d)}d ago`, pill: "bg-rose-500/15 text-rose-500 border-rose-500/30", bar: "bg-rose-500", pct: 8 };
       if (d === 0) return { label: "Expires Today", pill: "bg-rose-500/15 text-rose-500 border-rose-500/30", bar: "bg-rose-500", pct: 15 };
       if (d <= 3) return { label: `${d}d left`, pill: "bg-amber-500/15 text-amber-500 border-amber-500/30", bar: "bg-amber-400", pct: Math.max(20, d * 15) };
-      const maxDays = (SHELF_LIFE_DAYS[item.zone] && SHELF_LIFE_DAYS[item.zone][item.category]) || 30;
-      const pct = Math.min(100, Math.max(25, Math.round((d / maxDays) * 100)));
+      const maxDays = item.opened
+        ? getOpenedShelfLifeDays(item.name, item.zone, item.category)
+        : ((SHELF_LIFE_DAYS[item.zone] && SHELF_LIFE_DAYS[item.zone][item.category]) || 30);
+      const pct = Math.min(100, Math.max(25, Math.round((d / Math.max(1, maxDays)) * 100)));
       return { label: `${d}d left`, pill: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30", bar: "bg-emerald-400", pct };
     }
 
@@ -1627,14 +1891,17 @@ service cloud.firestore {
 
       const invGrid = document.getElementById("inventory-grid");
       const shopPanel = document.getElementById("shopping-panel");
+      const sortWrap = document.getElementById("sort-control-wrap");
 
       if (activeTab === "shopping") {
         invGrid?.classList.add("hidden");
         shopPanel?.classList.remove("hidden");
+        sortWrap?.classList.add("hidden");
         renderShoppingList(queuedShopItems);
       } else {
         invGrid?.classList.remove("hidden");
         shopPanel?.classList.add("hidden");
+        sortWrap?.classList.remove("hidden");
         renderInventoryGrid();
       }
 
@@ -1648,15 +1915,20 @@ service cloud.firestore {
       if (!grid) return;
       const q = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
 
-      const filtered = inventoryItems
-        .filter(item => {
-          if (activeTab === "expiring") return isExpiringSoon(item);
-          if (activeTab === "low") return isLowOrOut(item);
-          if (activeTab !== "all" && item.zone !== activeTab) return false;
-          if (q && !(item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.zone.toLowerCase().includes(q))) return false;
-          return true;
-        })
-        .sort((a, b) => daysUntil(a.expiry) - daysUntil(b.expiry));
+      const filteredRaw = inventoryItems.filter(item => {
+        if (activeTab === "expiring") return isExpiringSoon(item);
+        if (activeTab === "low") return isLowOrOut(item);
+        if (activeTab !== "all" && item.zone !== activeTab) return false;
+        if (q && !(
+          item.name.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.zone.toLowerCase().includes(q) ||
+          (item.opened && "opened".includes(q))
+        )) return false;
+        return true;
+      });
+
+      const filtered = sortInventoryList(filteredRaw);
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">No items match this view. Tap <b>+ Add</b>, <b>Scan</b>, or <b>Receipt</b> to add groceries.</div>`;
@@ -1667,6 +1939,7 @@ service cloud.firestore {
         const emoji = CATEGORY_EMOJIS[item.category] || "📦";
         const fresh = freshnessMeta(item);
         const low = isLowOrOut(item);
+        const isOpened = Boolean(item.opened);
 
         const controls = item.mode === "count"
           ? `<div class="flex items-center gap-1.5">
@@ -1681,7 +1954,15 @@ service cloud.firestore {
             </div>`;
 
         const thawBtn = item.zone === "Freezer"
-          ? `<button onclick="moveToFridgeThaw('${item.id}')" class="btn-tactile px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/25 text-[11px] font-bold">❄️ Thaw → Fridge</button>`
+          ? `<button onclick="moveToFridgeThaw('${item.id}')" class="btn-tactile px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/25 text-[11px] font-bold" title="Move to Fridge with 3-day thaw timer">❄️ Thaw</button>`
+          : "";
+
+        const openToggleBtn = isOpened
+          ? `<button onclick="toggleItemOpened('${item.id}')" class="btn-tactile px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-[11px] font-bold" title="Tap to mark unopened & restore original expiration">🔓 Opened</button>`
+          : `<button onclick="toggleItemOpened('${item.id}')" class="btn-tactile px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-white/5 hover:bg-amber-500/15 text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-300 border border-slate-300/50 dark:border-white/10 text-[11px] font-bold" title="Mark opened & auto-adjust shelf life">🔓 Open</button>`;
+
+        const openedBadge = isOpened
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold">🔓 ${item.openedAt ? formatShortDate(item.openedAt) : "Opened"}</span>`
           : "";
 
         return `
@@ -1690,7 +1971,10 @@ service cloud.firestore {
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-xl shrink-0">${emoji}</div>
                 <div class="min-w-0">
-                  <h3 class="font-bold text-sm sm:text-base truncate">${escapeHtml(item.name)}</h3>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="font-bold text-sm sm:text-base truncate">${escapeHtml(item.name)}</h3>
+                    ${openedBadge}
+                  </div>
                   <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(item.zone)} &bull; ${escapeHtml(item.category)}</p>
                 </div>
               </div>
@@ -1703,7 +1987,8 @@ service cloud.firestore {
 
             <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
               ${controls}
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${openToggleBtn}
                 ${thawBtn}
                 <button onclick="openEditModal('${item.id}')" class="btn-tactile p-1.5 rounded-lg bg-slate-200/70 dark:bg-white/5 text-slate-500 dark:text-slate-300 text-xs" title="Edit">✏️</button>
                 <button onclick="removeItem('${item.id}')" class="btn-tactile p-1.5 rounded-lg bg-slate-200/70 dark:bg-white/5 text-rose-400 text-xs" title="Delete">🗑️</button>
@@ -1767,11 +2052,12 @@ service cloud.firestore {
 
       priorityEl.innerHTML = urgent.length ? urgent.map(item => {
         const fresh = freshnessMeta(item);
+        const openTag = item.opened ? ` &bull; 🔓 Opened` : "";
         return `
           <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-amber-500/25 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-base truncate">${CATEGORY_EMOJIS[item.category] || "📦"} ${escapeHtml(item.name)}</div>
-              <div class="text-xs font-bold text-amber-500 mt-0.5">${fresh.label} &bull; ${item.zone}</div>
+              <div class="text-xs font-bold text-amber-500 mt-0.5">${fresh.label} &bull; ${item.zone}${openTag}</div>
             </div>
             <button onclick="markItemOut('${item.id}')" class="btn-tactile px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-extrabold">Used</button>
           </div>
@@ -1783,11 +2069,12 @@ service cloud.firestore {
 
       staplesEl.innerHTML = list.map(item => {
         const qtyBadge = item.mode === "count" ? `${item.qty} ${item.unit}` : item.status;
+        const openDot = item.opened ? `<span class="text-[10px] text-amber-400 font-bold ml-1" title="Opened">🔓</span>` : "";
         return `
           <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-300/50 dark:border-white/10 flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between gap-2">
-              <div class="font-extrabold text-base truncate">${CATEGORY_EMOJIS[item.category] || "📦"} ${escapeHtml(item.name)}</div>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-500">${escapeHtml(qtyBadge)}</span>
+              <div class="font-extrabold text-base truncate">${CATEGORY_EMOJIS[item.category] || "📦"} ${escapeHtml(item.name)}${openDot}</div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-500 shrink-0">${escapeHtml(qtyBadge)}</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               ${item.mode === "count"
@@ -1849,12 +2136,15 @@ service cloud.firestore {
       document.getElementById("f-category").value = itemObj.category;
       currentSuggestedFood = itemObj;
 
-      const days = (itemObj.days && itemObj.days[itemObj.zone])
-        || (SHELF_LIFE_DAYS[itemObj.zone] && SHELF_LIFE_DAYS[itemObj.zone][itemObj.category])
-        || 14;
+      const isOpened = Boolean(document.getElementById("f-opened")?.checked);
+      const days = isOpened
+        ? getOpenedShelfLifeDays(itemObj.name, itemObj.zone, itemObj.category)
+        : ((itemObj.days && itemObj.days[itemObj.zone])
+            || (SHELF_LIFE_DAYS[itemObj.zone] && SHELF_LIFE_DAYS[itemObj.zone][itemObj.category])
+            || 14);
 
       document.getElementById("f-expiry").value = addDaysISO(days);
-      showExpirySuggestion(days, itemObj.zone, itemObj.name, itemObj.note || "");
+      showExpirySuggestion(days, itemObj.zone, isOpened ? `${itemObj.name} (Opened)` : itemObj.name, itemObj.note || "");
       closeItemSuggestions();
     }
 
@@ -1876,8 +2166,8 @@ service cloud.firestore {
         const badge = m.source === "ai"
           ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 font-extrabold">✨ AI ~${d}d</span>`
           : m.source === "off"
-            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">Web</span>`
-            : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">~${d}d</span>`;
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">Web</span>`
+          : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">~${d}d</span>`;
         return `
           <button type="button" data-sidx="${idx}" class="suggestion-row w-full text-left px-3.5 py-2.5 hover:bg-emerald-500/10 flex items-center justify-between gap-2 transition-colors">
             <div class="min-w-0">
@@ -2222,7 +2512,6 @@ Return ONLY valid JSON matching this schema:
 
       for (const line of lines) {
         if (skipPattern.test(line)) continue;
-        // Strip trailing prices, tax flags (F/T/N), and weights like 2.45 LB
         let cleaned = line
           .replace(/\$?\d+\.\d{2}\s*[FTN]?\s*$/i, "")
           .replace(/\b\d+(\.\d+)?\s*(lb|lbs|oz|ct|pk|ea)\b/gi, "")
@@ -2401,6 +2690,7 @@ ${rawText}`;
     function importSelectedReceiptItems() {
       const toAdd = receiptParsedItems.filter(x => x.selected && x.name.trim());
       if (!toAdd.length) return;
+      const nowIso = new Date().toISOString();
       toAdd.forEach((entry, idx) => {
         upsertItem({
           id: "rcpt-" + Date.now() + "-" + idx,
@@ -2413,8 +2703,13 @@ ${rawText}`;
           par: 1,
           status: "Full",
           expiry: entry.expiry,
+          unopenedExpiry: entry.expiry,
+          opened: false,
+          openedAt: "",
           staple: false,
-          hideFromShopping: false
+          hideFromShopping: false,
+          createdAt: nowIso,
+          updatedAt: nowIso
         });
       });
       closeReceiptModal();
@@ -2430,9 +2725,45 @@ ${rawText}`;
       document.getElementById("status-fields").classList.toggle("hidden", mode !== "status");
     }
 
+    function handleModalOpenedToggle() {
+      const isOpened = Boolean(document.getElementById("f-opened")?.checked);
+      const name = document.getElementById("f-name").value.trim();
+      const zone = document.getElementById("f-zone").value;
+      const cat = document.getElementById("f-category").value;
+      const expiryInput = document.getElementById("f-expiry");
+
+      if (isOpened) {
+        if (!modalUnopenedExpiry && expiryInput.value) {
+          modalUnopenedExpiry = expiryInput.value;
+        }
+        const openedDays = getOpenedShelfLifeDays(name, zone, cat);
+        const openedIso = addDaysISO(openedDays);
+        const nextIso = expiryInput.value && expiryInput.value < openedIso ? expiryInput.value : openedIso;
+        expiryInput.value = nextIso;
+        showExpirySuggestion(Math.max(0, daysUntil(nextIso)), zone, `${name || cat} (Opened)`);
+      } else {
+        if (modalUnopenedExpiry) {
+          expiryInput.value = modalUnopenedExpiry;
+          showExpirySuggestion(Math.max(0, daysUntil(modalUnopenedExpiry)), zone, "Unopened expiry restored");
+        } else {
+          applyAutoExpiration(true);
+        }
+      }
+    }
+
     function applyAutoExpiration(showBanner = false) {
       const zone = document.getElementById("f-zone").value;
       const cat = document.getElementById("f-category").value;
+      const name = document.getElementById("f-name").value.trim();
+      const isOpened = Boolean(document.getElementById("f-opened")?.checked);
+
+      if (isOpened) {
+        const openedDays = getOpenedShelfLifeDays(name, zone, cat);
+        document.getElementById("f-expiry").value = addDaysISO(openedDays);
+        if (showBanner) showExpirySuggestion(openedDays, zone, `${name || cat} (Opened)`);
+        return;
+      }
+
       let days = (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][cat]) || 14;
       let label = cat;
       let note = "";
@@ -2442,7 +2773,9 @@ ${rawText}`;
         label = currentSuggestedFood.name;
         note = currentSuggestedFood.note || "";
       }
-      document.getElementById("f-expiry").value = addDaysISO(days);
+      const nextIso = addDaysISO(days);
+      document.getElementById("f-expiry").value = nextIso;
+      modalUnopenedExpiry = nextIso;
       if (showBanner) showExpirySuggestion(days, zone, label, note);
     }
 
@@ -2451,10 +2784,12 @@ ${rawText}`;
       document.getElementById("f-id").value = "";
       document.getElementById("f-barcode").value = "";
       document.getElementById("f-unit").value = "pcs";
+      document.getElementById("f-opened").checked = false;
       document.getElementById("f-thumb-wrap").classList.add("hidden");
       document.getElementById("f-thumb-wrap").classList.remove("flex");
       document.getElementById("add-modal-title").textContent = "Add Kitchen Item";
       currentSuggestedFood = null;
+      modalUnopenedExpiry = "";
       closeItemSuggestions();
       hideExpirySuggestion();
 
@@ -2489,7 +2824,9 @@ ${rawText}`;
       document.getElementById("f-unit").value = item.unit || "pcs";
       document.getElementById("f-par").value = item.par ?? 1;
       document.getElementById("f-status").value = item.status || "Full";
+      document.getElementById("f-opened").checked = Boolean(item.opened);
       document.getElementById("f-staple").checked = Boolean(item.staple);
+      modalUnopenedExpiry = item.unopenedExpiry || item.expiry || "";
       toggleQuantityFields();
     }
 
@@ -2502,23 +2839,37 @@ ${rawText}`;
       e.preventDefault();
       const id = document.getElementById("f-id").value || ("item-" + Date.now());
       const existing = inventoryItems.find(x => x.id === id);
+      const prevExisting = existing ? { ...existing } : null;
+      const isOpened = Boolean(document.getElementById("f-opened").checked);
+      const expiryVal = document.getElementById("f-expiry").value;
+      const nowIso = new Date().toISOString();
+
       const item = {
         id,
         name: document.getElementById("f-name").value.trim(),
         zone: document.getElementById("f-zone").value,
         category: document.getElementById("f-category").value,
         mode: document.getElementById("f-mode").value,
-        expiry: document.getElementById("f-expiry").value,
+        expiry: expiryVal,
         qty: Number(document.getElementById("f-qty").value || 0),
         unit: existing?.unit || "pcs",
         par: Number(document.getElementById("f-par").value || 0),
         status: document.getElementById("f-status").value,
+        opened: isOpened,
+        openedAt: isOpened ? (existing?.openedAt || todayISO()) : "",
+        unopenedExpiry: isOpened ? (modalUnopenedExpiry || existing?.unopenedExpiry || expiryVal) : expiryVal,
         staple: document.getElementById("f-staple").checked,
-        hideFromShopping: false
+        hideFromShopping: false,
+        createdAt: existing?.createdAt || nowIso,
+        updatedAt: nowIso
       };
       upsertItem(item);
       closeAddModal();
-      showToast(`Saved ${item.name}`);
+      if (prevExisting) {
+        showToast(`Updated ${item.name}`, () => upsertItem(prevExisting));
+      } else {
+        showToast(`Saved ${item.name}`);
+      }
     }
 
     function openBulkModal() {
@@ -2559,13 +2910,17 @@ ${rawText}`;
     function importBulkItems() {
       const lines = document.getElementById("bulk-textarea").value.split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) return;
+      const nowIso = new Date().toISOString();
       lines.forEach((line, idx) => {
         const p = parseBulkLine(line);
         upsertItem({
           id: "bulk-" + Date.now() + "-" + idx,
           name: p.name, zone: p.zone, category: p.category,
           mode: "count", qty: p.qty, unit: "pcs", par: 1,
-          status: "Full", expiry: p.expiry, staple: false, hideFromShopping: false
+          status: "Full", expiry: p.expiry, unopenedExpiry: p.expiry,
+          opened: false, openedAt: "",
+          staple: false, hideFromShopping: false,
+          createdAt: nowIso, updatedAt: nowIso
         });
       });
       closeBulkModal();
@@ -2743,6 +3098,13 @@ ${rawText}`;
       const savedTheme = params.get("theme") || localStorage.getItem(STORAGE_KEY_THEME) || "dark";
       applyTheme(savedTheme);
 
+      const savedSort = localStorage.getItem(STORAGE_KEY_SORT);
+      if (savedSort && VALID_SORT_ORDERS.includes(savedSort)) {
+        sortOrder = savedSort;
+      }
+      const sortEl = document.getElementById("sort-select");
+      if (sortEl) sortEl.value = sortOrder;
+
       isKioskWidget = params.get("view") === "widget" || window.location.hash === "#widget";
       setupPwaManifest();
       updateWidgetClock();
@@ -2798,8 +3160,10 @@ ${rawText}`;
     Object.assign(window, {
       setViewMode,
       setActiveTab,
+      setSortOrder,
       toggleTheme,
       showToast,
+      executePendingUndo,
       triggerPwaInstall,
       signInWithGoogle,
       signOutGoogle,
@@ -2827,6 +3191,7 @@ ${rawText}`;
       closeAddModal,
       saveItemForm,
       toggleQuantityFields,
+      handleModalOpenedToggle,
       applyAutoExpiration,
       applySuggestedExpiry,
       handleItemNameInput,
@@ -2847,6 +3212,7 @@ ${rawText}`;
       adjustCount,
       setItemStatus,
       markItemOut,
+      toggleItemOpened,
       dismissFromShopping,
       moveToFridgeThaw,
       removeItem,
