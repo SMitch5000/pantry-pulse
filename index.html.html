@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#06080f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PantryPulse" />
+  <title>PantryPulse — Luxury Smart Kitchen Tracker</title>
+  <!-- Inline SVG App Icon (Emerald & Obsidian Squircle with Pulse/Leaf Emblem) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='%23090d16'/%3E%3Crect x='24' y='24' width='464' height='464' rx='98' fill='none' stroke='url(%23g)' stroke-width='16' stroke-opacity='0.45'/%3E%3Cpath d='M256 112c-64 36-112 96-112 164 0 56 44 104 112 124 68-20 112-68 112-124 0-68-48-128-112-164z' fill='url(%23g)' fill-opacity='0.18' stroke='url(%23g)' stroke-width='18' stroke-linejoin='round'/%3E%3Cpath d='M164 268h46l24-52 36 96 28-64 18 20h32' fill='none' stroke='%2334d399' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='%23090d16'/%3E%3Crect x='24' y='24' width='464' height='464' rx='98' fill='none' stroke='url(%23g)' stroke-width='16' stroke-opacity='0.45'/%3E%3Cpath d='M256 112c-64 36-112 96-112 164 0 56 44 104 112 124 68-20 112-68 112-124 0-68-48-128-112-164z' fill='url(%23g)' fill-opacity='0.18' stroke='url(%23g)' stroke-width='18' stroke-linejoin='round'/%3E%3Cpath d='M164 268h46l24-52 36 96 28-64 18 20h32' fill='none' stroke='%2334d399' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+<!-- ... existing code ... -->
+  <!-- Top Glass Header -->
+  <header id="app-header" class="sticky top-0 z-40 glass-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Brand & Live Sync Pill -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+            <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">PantryPulse</h1>
+              <button type="button" id="sync-badge" onclick="openSetupModal()" class="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-white/10 cursor-pointer" title="Open Sync & Cozyla Setup">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="sync-text">Connecting</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block font-medium">Smart Kitchen Inventory &bull; Phone &amp; Cozyla Wall Display</p>
+          </div>
+        </div>
+
+        <!-- Center Mode Segmented Control -->
+<!-- ... existing code ... -->
+        <!-- Right Action Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Install PWA Button (Revealed when supported by Chrome on Android) -->
+          <button id="btn-pwa-install" onclick="triggerPwaInstall()" class="hidden btn-tactile items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-500/30 shadow-sm" title="Install PantryPulse App">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden sm:inline">Install App</span>
+          </button>
+
+          <!-- What Can I Cook? Copy Button -->
+<!-- ... existing code ... -->
+  <!-- Main Content -->
+  <main id="app-main" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-24">
+
+    <!-- Discreet Exit Button for ?view=widget Edge-to-Edge Mode -->
+    <button id="btn-exit-widget" onclick="exitDedicatedWidgetMode()" class="hidden fixed top-3 right-3 z-40 btn-tactile p-2.5 rounded-2xl glass-panel text-slate-500 dark:text-slate-300 hover:text-emerald-500 dark:hover:text-emerald-400" title="Open Full Dashboard">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+
+    <!-- ==================== WALL WIDGET VIEW (COZYLA FLAGSHIP DISPLAY) ==================== -->
+<!-- ... existing code ... -->
+  <!-- ==================== SETUP & COZYLA MODAL ==================== -->
+  <div id="modal-setup" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-4 overflow-y-auto">
+    <div class="modal-pop glass-panel rounded-3xl w-full max-w-lg p-5 sm:p-6 my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white leading-tight">Sync &amp; Cozyla Setup</h3>
+            <p id="setup-mode-desc" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Checking sync status...</p>
+          </div>
+        </div>
+        <button onclick="closeSetupModal()" class="btn-tactile p-2 rounded-xl bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cozyla Wall Widget URL Card -->
+      <div class="rounded-2xl p-4 bg-indigo-500/10 border border-indigo-500/25 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Cozyla Wall Widget URL</span>
+          <span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-700 dark:text-indigo-200">?view=widget</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Pin this URL to your Cozyla home screen (via <strong>Web Widget</strong> or <strong>Hermit</strong>) to launch straight into the edge-to-edge Wall Display.</p>
+        <div class="flex gap-2">
+          <input id="setup-widget-url" type="text" readonly class="glass-input font-mono flex-1 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-200 focus:outline-none" />
+          <button type="button" onclick="copyCozylaWidgetUrl()" class="btn-tactile px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs shrink-0 shadow-md shadow-indigo-500/20">
+            Copy URL
+          </button>
+        </div>
+      </div>
+
+      <!-- Standalone Firebase Config Instructions -->
+      <div class="rounded-2xl p-4 bg-slate-200/60 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 space-y-2">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Connect Your Own Firebase</div>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          Open <code class="font-mono text-emerald-600 dark:text-emerald-400">pantrypulse.html</code> in any text editor and paste your 6 keys into <code class="font-mono text-emerald-600 dark:text-emerald-400">USER_FIREBASE_CONFIG</code> at the top of the script. Your items sync to clean <code class="font-mono">pantry_items</code> &amp; <code class="font-mono">shopping_items</code> collections.
+        </p>
+      </div>
+
+      <!-- Firestore Security Rules Snippet -->
+      <div class="rounded-2xl p-4 bg-slate-200/60 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Firestore Rules (Anonymous Auth)</span>
+          <button type="button" onclick="copyFirestoreRules()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Copy Rules</button>
+        </div>
+        <pre id="firestore-rules-code" class="font-mono text-[11px] p-3 rounded-xl bg-slate-900 text-emerald-300 overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+      </div>
+
+      <!-- Install PWA Button inside Modal (shown when available) -->
+      <button id="btn-setup-pwa-install" onclick="triggerPwaInstall()" class="hidden btn-tactile w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25">
+        Install PantryPulse on Home Screen
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Glass Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none items-center sm:items-end"></div>
+
+  <!-- ==================== APPLICATION LOGIC & FIREBASE ==================== -->
+  <script type="module">
+    // =========================================================================
+    // PASTE YOUR FIREBASE CONFIG HERE (from Firebase Console > Project Settings)
+    // =========================================================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA4Th4gbJDOIc7g2lGwKbkhRSZ6KuS5-Gw",
+      authDomain: "pantry-pulse-bd027.firebaseapp.com",
+      projectId: "pantry-pulse-bd027",
+      storageBucket: "pantry-pulse-bd027.firebasestorage.app",
+      messagingSenderId: "604144698431",
+      appId: "1:604144698431:web:8712aef7282dee2e76648a"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Single-File PWA Manifest Injection (Blob URL) ---
+    (function attachPwaManifest() {
+      try {
+        const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='%23090d16'/%3E%3Crect x='24' y='24' width='464' height='464' rx='98' fill='none' stroke='url(%23g)' stroke-width='16' stroke-opacity='0.45'/%3E%3Cpath d='M256 112c-64 36-112 96-112 164 0 56 44 104 112 124 68-20 112-68 112-124 0-68-48-128-112-164z' fill='url(%23g)' fill-opacity='0.18' stroke='url(%23g)' stroke-width='18' stroke-linejoin='round'/%3E%3Cpath d='M164 268h46l24-52 36 96 28-64 18 20h32' fill='none' stroke='%2334d399' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+        const manifest = {
+          name: "PantryPulse",
+          short_name: "PantryPulse",
+          description: "Luxury Smart Kitchen Pantry & Fridge Tracker",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#090d16",
+          theme_color: "#10b981",
+          icons: [
+            { src: svgIcon, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: svgIcon, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn("Manifest injection skipped:", e);
+      }
+    })();
+
+    // --- PWA Install Prompt Listener ---
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const headerBtn = document.getElementById("btn-pwa-install");
+      const modalBtn = document.getElementById("btn-setup-pwa-install");
+      if (headerBtn) {
+        headerBtn.classList.remove("hidden");
+        headerBtn.classList.add("inline-flex");
+      }
+      if (modalBtn) modalBtn.classList.remove("hidden");
+    });
+
+    window.triggerPwaInstall = async function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const headerBtn = document.getElementById("btn-pwa-install");
+      const modalBtn = document.getElementById("btn-setup-pwa-install");
+      if (headerBtn) headerBtn.classList.add("hidden");
+      if (modalBtn) modalBtn.classList.add("hidden");
+      if (outcome === "accepted") showToast("Installing PantryPulse...", "success");
+    };
+
+    // --- State ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pantrypulse-luxury';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let syncMode = 'local';    // 'user-firebase' | 'sandbox-firebase' | 'local'
+    let useFirebase = false;
+
+    let pantryItems = [];
+    let shoppingItems = [];
+    let viewMode = 'full';     // 'full' | 'wall'
+    let isDedicatedWidget = false;
+    let activeTab = 'All';     // 'All' | 'Fridge' | 'Freezer' | 'Pantry' | 'shopping' | 'Expiring' | 'Low'
+    let hasCheckedSeed = false;
+
+    // --- Theme Toggle & Dynamic theme-color ---
+    function syncThemeColorMeta() {
+      const meta = document.getElementById('meta-theme-color');
+      if (!meta) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      meta.setAttribute('content', isDark ? '#06080f' : '#f8fafc');
+    }
+
+    window.toggleTheme = function() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      syncThemeColorMeta();
+      const isDark = html.classList.contains('dark');
+      showToast(isDark ? 'Obsidian Dark Mode' : 'Crisp Light Mode', 'info');
+    };
+
+    // --- URL Parameter Parsing (?view=widget, #widget, ?theme=dark|light) ---
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const themeParam = (params.get('theme') || '').toLowerCase();
+      if (themeParam === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else if (themeParam === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      syncThemeColorMeta();
+
+      const viewParam = (params.get('view') || '').toLowerCase();
+      if (viewParam === 'widget' || window.location.hash === '#widget') {
+        isDedicatedWidget = true;
+        document.getElementById('app-header')?.classList.add('hidden');
+        document.getElementById('btn-exit-widget')?.classList.remove('hidden');
+        const mainEl = document.getElementById('app-main');
+        if (mainEl) {
+          mainEl.classList.remove('py-5', 'pb-24');
+          mainEl.classList.add('py-3', 'pb-8');
+        }
+        viewMode = 'wall';
+      }
+    }
+
+    window.exitDedicatedWidgetMode = function() {
+      isDedicatedWidget = false;
+      document.getElementById('app-header')?.classList.remove('hidden');
+      document.getElementById('btn-exit-widget')?.classList.add('hidden');
+      const mainEl = document.getElementById('app-main');
+      if (mainEl) {
+        mainEl.classList.add('py-5', 'pb-24');
+        mainEl.classList.remove('py-3', 'pb-8');
+      }
+      setViewMode('full');
+    };
+
+    // --- Setup & Cozyla Modal ---
+    function copyTextSafe(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch {
+        showToast('Could not copy to clipboard', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    window.openSetupModal = function() {
+      const urlInput = document.getElementById('setup-widget-url');
+      const widgetUrl = window.location.origin + window.location.pathname + '?view=widget';
+      if (urlInput) urlInput.value = widgetUrl;
+
+      const modeDesc = document.getElementById('setup-mode-desc');
+      if (modeDesc) {
+        if (syncMode === 'user-firebase') {
+          modeDesc.textContent = 'Connected to your personal Firebase Cloud Firestore';
+        } else if (syncMode === 'sandbox-firebase') {
+          modeDesc.textContent = 'Running in Preview Sync (Sandbox Cloud)';
+        } else {
+          modeDesc.textContent = 'Running in Local Mode (Saved on this device)';
+        }
+      }
+
+      const modal = document.getElementById('modal-setup');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeSetupModal = function() {
+      const modal = document.getElementById('modal-setup');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.copyCozylaWidgetUrl = function() {
+      const widgetUrl = window.location.origin + window.location.pathname + '?view=widget';
+      copyTextSafe(widgetUrl, 'Copied Cozyla Widget URL!');
+    };
+
+    window.copyFirestoreRules = function() {
+      const rules = document.getElementById('firestore-rules-code')?.textContent || '';
+      copyTextSafe(rules, 'Copied Firestore Security Rules!');
+    };
+// ... existing code ...
+    // --- Firestore Paths ---
+    function getPantryCol() {
+      if (syncMode === 'user-firebase') {
+        return collection(db, 'pantry_items');
+      }
+      return collection(db, 'artifacts', appId, 'public', 'data', 'pantry_items');
+    }
+    function getShoppingCol() {
+      if (syncMode === 'user-firebase') {
+        return collection(db, 'shopping_items');
+      }
+      return collection(db, 'artifacts', appId, 'public', 'data', 'shopping_items');
+    }
+
+    // --- Local Storage Fallback Helpers (for standalone local use without Firebase) ---
+    function saveLocalState() {
+      if (syncMode !== 'local') return;
+      try {
+        localStorage.setItem('pantrypulse_items', JSON.stringify(pantryItems));
+        localStorage.setItem('pantrypulse_shopping', JSON.stringify(shoppingItems));
+      } catch {}
+    }
+
+    function loadLocalState() {
+      try {
+        const savedPantry = localStorage.getItem('pantrypulse_items');
+        const savedShop = localStorage.getItem('pantrypulse_shopping');
+        if (savedPantry) pantryItems = JSON.parse(savedPantry);
+        if (savedShop) shoppingItems = JSON.parse(savedShop);
+        return Boolean(savedPantry);
+      } catch {
+        return false;
+      }
+    }
+
+    // --- Persistence ---
+    async function upsertPantryItem(item) {
+      item.updatedAt = Date.now();
+      if (useFirebase) {
+        if (syncMode === 'sandbox-firebase' && !currentUser) return;
+        await setDoc(doc(getPantryCol(), item.id), item);
+      } else {
+        const idx = pantryItems.findIndex(i => i.id === item.id);
+        if (idx >= 0) pantryItems[idx] = item;
+        else pantryItems.push(item);
+        saveLocalState();
+        renderAll();
+      }
+      await syncAutoShoppingForItem(item);
+    }
+
+    async function removePantryItem(id) {
+      if (useFirebase) {
+        if (syncMode === 'sandbox-firebase' && !currentUser) return;
+        await deleteDoc(doc(getPantryCol(), id));
+      } else {
+        pantryItems = pantryItems.filter(i => i.id !== id);
+        saveLocalState();
+        renderAll();
+      }
+    }
+
+    async function upsertShoppingItem(shopItem) {
+      if (useFirebase) {
+        if (syncMode === 'sandbox-firebase' && !currentUser) return;
+        await setDoc(doc(getShoppingCol(), shopItem.id), shopItem);
+      } else {
+        const idx = shoppingItems.findIndex(s => s.id === shopItem.id);
+        if (idx >= 0) shoppingItems[idx] = shopItem;
+        else shoppingItems.push(shopItem);
+        saveLocalState();
+        renderAll();
+      }
+    }
+
+    async function removeShoppingItem(id) {
+      if (useFirebase) {
+        if (syncMode === 'sandbox-firebase' && !currentUser) return;
+        await deleteDoc(doc(getShoppingCol(), id));
+      } else {
+        shoppingItems = shoppingItems.filter(s => s.id !== id);
+        saveLocalState();
+        renderAll();
+      }
+    }
+// ... existing code ...
+    // --- Smart Firebase Initialization (User Config -> Sandbox -> Local Fallback) ---
+    function hasValidUserFirebaseConfig() {
+      const key = (USER_FIREBASE_CONFIG?.apiKey || '').trim();
+      return Boolean(key && !key.startsWith('PASTE_YOUR_'));
+    }
+
+    function startFirestoreListeners() {
+      onSnapshot(getPantryCol(), async (snap) => {
+        pantryItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!hasCheckedSeed) {
+          hasCheckedSeed = true;
+          if (pantryItems.length === 0) {
+            await window.loadSampleData(false);
+          }
+        }
+        renderAll();
+      }, (err) => {
+        console.error('Pantry snapshot error:', err);
+        showToast('Sync error loading inventory', 'error');
+      });
+
+      onSnapshot(getShoppingCol(), (snap) => {
+        shoppingItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => {
+        console.error('Shopping snapshot error:', err);
+        showToast('Sync error loading shopping list', 'error');
+      });
+    }
+
+    async function initApp() {
+      applyUrlParams();
+      setViewMode(viewMode);
+
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+
+      try {
+        if (hasValidUserFirebaseConfig()) {
+          // 1. Standalone User Firebase Project
+          const app = initializeApp(USER_FIREBASE_CONFIG);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          syncMode = 'user-firebase';
+          useFirebase = true;
+
+          // Attempt anonymous sign-in gracefully (works even if Anonymous Auth isn't enabled yet in Test Mode)
+          try {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          } catch (authErr) {
+            console.info('Anonymous Auth not enabled yet; continuing with Firestore rules:', authErr.code);
+          }
+
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          text.textContent = 'Cloud Sync';
+          startFirestoreListeners();
+        } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          // 2. Preview Sandbox Firebase
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          syncMode = 'sandbox-firebase';
+          useFirebase = true;
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          text.textContent = 'Preview Sync';
+          startFirestoreListeners();
+        } else {
+          // 3. Standalone Local Mode Fallback
+          syncMode = 'local';
+          useFirebase = false;
+          dot.className = 'w-2 h-2 rounded-full bg-indigo-400';
+          text.textContent = 'Local Mode';
+          const hadSaved = loadLocalState();
+          if (!hadSaved || pantryItems.length === 0) {
+            await window.loadSampleData(false);
+          }
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Init error:', err);
+        syncMode = 'local';
+        useFirebase = false;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'Local Mode';
+        const hadSaved = loadLocalState();
+        if (!hadSaved || pantryItems.length === 0) {
+          await window.loadSampleData(false);
+        }
+        renderAll();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
