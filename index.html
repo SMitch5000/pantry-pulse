@@ -150,11 +150,11 @@
                 <span id="sync-text">Sign In Required</span>
               </button>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block font-medium">Smart Kitchen Inventory &bull; Phone &amp; Cozyla Wall Display</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block font-medium">Smart Kitchen Inventory</p>
           </div>
         </div>
 
-        <!-- Right Action Controls (Wall Widget Slider Removed) -->
+        <!-- Right Action Controls -->
         <div class="flex items-center gap-2 flex-wrap">
           <!-- Signed-In User Account Menu -->
           <div id="user-menu-wrap" class="hidden relative">
@@ -197,6 +197,9 @@
           <button onclick="openScannerModal()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/25">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/></svg>
             Scan
+          </button>
+          <button onclick="openReceiptModal()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold border border-indigo-500/30" title="Import Groceries from a Receipt Photo or Text">
+            <span>🧾</span> Receipt
           </button>
           <button onclick="openAddModal()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -308,7 +311,7 @@
 
     </section>
 
-    <!-- ==================== COZYLA WALL WIDGET VIEW (?view=widget) ==================== -->
+    <!-- ==================== WALL WIDGET VIEW (?view=widget) ==================== -->
     <section id="widget-view" class="hidden space-y-4">
       <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -342,7 +345,7 @@
           <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
             <span>⚡</span> 1-Tap Quick Deplete
           </h2>
-          <span class="text-xs font-semibold text-slate-400">Tap -1 or Out as you cook</span>
+          <span class="text-xs font-semibold text-slate-400">Tap &minus; or Out as you cook</span>
         </div>
         <div id="widget-staples-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
@@ -382,9 +385,9 @@
           </div>
           <div class="flex gap-2">
             <input id="f-name" type="text" required autocomplete="off" oninput="handleItemNameInput()" onfocus="handleItemNameInput()" placeholder="Type any food (e.g., Chicken Thighs, Milk, Leftover Curry)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
-            <button type="button" id="btn-ai-lookup" onclick="triggerAiItemLookup(true)" class="btn-tactile px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold border border-indigo-500/30 whitespace-nowrap" title="Use Gemini AI to estimate zone, category, and expiration date">✨ AI</button>
+            <button type="button" id="btn-ai-lookup" onclick="triggerAiItemLookup(true)" class="btn-tactile px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold border border-indigo-500/30 whitespace-nowrap" title="Use Gemini AI to search item and estimate zone, category, and expiration date">✨ AI</button>
           </div>
-          <div id="item-suggestions" class="hidden absolute left-0 right-0 mt-1.5 z-50 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-white/15 shadow-2xl max-h-52 overflow-y-auto divide-y divide-slate-200/60 dark:divide-white/5"></div>
+          <div id="item-suggestions" class="hidden absolute left-0 right-0 mt-1.5 z-50 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-white/15 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-200/60 dark:divide-white/5"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -460,7 +463,7 @@
 
         <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 pt-1">
           <input id="f-staple" type="checkbox" class="rounded accent-emerald-500 w-4 h-4" />
-          Pin to Cozyla 1-Tap Quick Deplete Staples
+          Pin to 1-Tap Quick Deplete Staples
         </label>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -468,6 +471,85 @@
           <button type="submit" class="btn-tactile px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20">Save Item</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== RECEIPT IMPORT MODAL ==================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold flex items-center gap-2"><span>🧾</span> Receipt Importer</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Scan a grocery receipt photo or paste a digital receipt to auto-extract items, storage zones, and expiration dates.</p>
+        </div>
+        <button onclick="closeReceiptModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg shrink-0">&times;</button>
+      </div>
+
+      <!-- Mode Switch Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10">
+        <button type="button" id="receipt-tab-photo" onclick="setReceiptMode('photo')" class="btn-tactile py-2 rounded-xl text-xs font-extrabold">📷 Photo Scan (AI)</button>
+        <button type="button" id="receipt-tab-text" onclick="setReceiptMode('text')" class="btn-tactile py-2 rounded-xl text-xs font-extrabold">📋 Paste Digital Receipt</button>
+      </div>
+
+      <!-- Photo Upload Panel -->
+      <div id="receipt-photo-panel" class="space-y-3">
+        <div id="receipt-nokey-banner" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-amber-700 dark:text-amber-300 font-semibold">Photo scanning uses your free Gemini AI key. Add it in Setup, or use <b>Paste Digital Receipt</b> offline.</span>
+          <button type="button" onclick="closeReceiptModal(); openSetupModal();" class="btn-tactile px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px]">Add Free Key</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="btn-tactile flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold cursor-pointer shadow-lg shadow-emerald-500/20">
+            <span>📸</span> Take Receipt Photo
+            <input id="receipt-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptImageFile(event)" />
+          </label>
+          <label class="btn-tactile flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 text-xs sm:text-sm font-extrabold cursor-pointer">
+            <span>🖼️</span> Upload Receipt Image
+            <input id="receipt-file-input" type="file" accept="image/*" class="hidden" onchange="handleReceiptImageFile(event)" />
+          </label>
+        </div>
+
+        <div id="receipt-preview-wrap" class="hidden items-center gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10">
+          <img id="receipt-preview-img" src="" alt="Receipt preview" class="w-16 h-20 rounded-xl object-cover border border-white/10 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div id="receipt-photo-status" class="text-xs font-bold text-emerald-500">Ready to scan...</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Abbreviations are expanded automatically and non-food lines (tax, totals) are filtered out.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paste Digital Receipt Panel -->
+      <div id="receipt-text-panel" class="hidden space-y-2.5">
+        <textarea id="receipt-textarea" rows="5" placeholder="Paste receipt text from Publix, Walmart, Target, Instacart, etc.&#10;Example:&#10;BNLS CHKN THGH 2.45 LB   $7.89&#10;2 x LARGE EGGS 12CT      $6.98&#10;FRANK REDHOT BUFFALO     $3.49&#10;SUBTOTAL                 $18.36&#10;TAX                      $1.28" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Uses Gemini AI when configured, or built-in offline parser otherwise.</span>
+          <button type="button" onclick="parseReceiptTextAction()" class="btn-tactile px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">✨ Extract Items</button>
+        </div>
+      </div>
+
+      <!-- Parsing Status Spinner -->
+      <div id="receipt-loading" class="hidden items-center justify-center gap-2.5 py-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-xs font-bold text-indigo-500 dark:text-indigo-300">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-indigo-400 border-t-transparent animate-spin"></span>
+        <span id="receipt-loading-text">Scanning receipt with Gemini AI...</span>
+      </div>
+
+      <!-- Parsed Items Review Table -->
+      <div id="receipt-results-wrap" class="hidden space-y-3 pt-2 border-t border-slate-300/40 dark:border-white/10">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs font-extrabold">Review Extracted Items (<span id="receipt-selected-count">0</span> selected)</div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleAllReceiptItems(true)" class="text-[11px] font-bold text-emerald-500 hover:underline">Select All</button>
+            <button type="button" onclick="toggleAllReceiptItems(false)" class="text-[11px] font-bold text-slate-400 hover:underline">Clear</button>
+          </div>
+        </div>
+        <div id="receipt-items-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-300/40 dark:border-white/10">
+        <button type="button" onclick="closeReceiptModal()" class="btn-tactile px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold">Cancel</button>
+        <button type="button" id="btn-import-receipt" onclick="importSelectedReceiptItems()" disabled class="btn-tactile px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20">Import Selected</button>
+      </div>
     </div>
   </div>
 
@@ -587,21 +669,24 @@
         </div>
       </div>
 
-      <!-- Gemini AI Key for Smart Item Search -->
+      <!-- Gemini AI Key for Smart Item Search & Receipt Scanner -->
       <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Gemini API Key (Optional — Powers ✨ AI Item Search &amp; Expiration)</label>
+        <div class="flex items-center justify-between gap-2">
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Gemini API Key (Free Tier — AI Search &amp; Receipt Scanner)</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-500 hover:underline">Get Free Key &rarr;</a>
+        </div>
         <div class="flex gap-2">
           <input id="gemini-key-input" type="password" placeholder="Paste Gemini API key from aistudio.google.com..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs font-mono" />
           <button type="button" onclick="saveGeminiApiKey()" class="btn-tactile px-3.5 py-2 rounded-xl bg-indigo-500 text-white text-xs font-extrabold">Save</button>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">Stored locally on this device only. Without a key, item search still uses the built-in catalog + Open Food Facts.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Stored locally on this device only. Uses Free Tier Gemini models (no credit card needed). Without a key, item search uses the built-in catalog + Open Food Facts, and digital receipts parse offline.</p>
       </div>
 
       <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Cozyla Wall Widget URL</label>
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Wall Widget URL</label>
         <div class="flex gap-2">
           <input id="cozyla-url-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs font-mono" />
-          <button onclick="copyTextField('cozyla-url-input', 'Cozyla URL copied!')" class="btn-tactile px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Copy</button>
+          <button onclick="copyTextField('cozyla-url-input', 'Widget URL copied!')" class="btn-tactile px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Copy</button>
         </div>
       </div>
 
@@ -676,6 +761,10 @@ service cloud.firestore {
     };
     const OWNER_EMAIL = "shariyfmitchell94@gmail.com";
 
+    // Active Free-Tier Gemini model fallback chains
+    const GEMINI_TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"];
+    const GEMINI_VISION_MODELS = ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+
     // =========================================================
     // 2. STATE & SMART FOOD DATABASE
     // =========================================================
@@ -709,6 +798,9 @@ service cloud.firestore {
     let searchDebounceTimer = null;
     let aiDebounceTimer = null;
 
+    let receiptMode = "photo";
+    let receiptParsedItems = [];
+
     const CATEGORY_EMOJIS = {
       "Meat & Poultry": "🍗",
       "Dairy & Eggs": "🥚",
@@ -719,6 +811,9 @@ service cloud.firestore {
       "Frozen Meals": "🧊",
       "Other": "📦"
     };
+
+    const VALID_ZONES = ["Fridge", "Freezer", "Pantry"];
+    const VALID_CATEGORIES = Object.keys(CATEGORY_EMOJIS);
 
     const SHELF_LIFE_DAYS = {
       Fridge:  { "Meat & Poultry": 3, "Dairy & Eggs": 14, "Produce": 6, "Sauces & Spices": 90, "Grains & Dry": 14, "Beverages": 14, "Frozen Meals": 3, "Other": 10 },
@@ -785,7 +880,7 @@ service cloud.firestore {
 
     function addDaysISO(days) {
       const d = new Date();
-      d.setDate(d.getDate() + days);
+      d.setDate(d.getDate() + Number(days || 0));
       return d.toISOString().split("T")[0];
     }
 
@@ -807,7 +902,46 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 3. MULTI-USER COLLECTION ROUTING & USER MANAGEMENT
+    // 3. GEMINI API HELPER (Automatic Free-Tier Model Fallback)
+    // =========================================================
+    async function callGeminiJson(parts, modelList = GEMINI_TEXT_MODELS) {
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
+      if (!apiKey) throw new Error("NO_API_KEY");
+
+      let lastErr = null;
+      for (const model of modelList) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+            })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const msg = errData?.error?.message || `HTTP ${res.status}`;
+            if (res.status === 404 || res.status === 429) {
+              lastErr = new Error(msg);
+              continue;
+            }
+            throw new Error(msg);
+          }
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Empty AI response");
+          const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+          return JSON.parse(cleaned);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Gemini request failed");
+    }
+
+    // =========================================================
+    // 4. MULTI-USER COLLECTION ROUTING & USER MANAGEMENT
     // =========================================================
     function isOwnerUser(user) {
       return Boolean(user && user.email && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
@@ -988,7 +1122,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 4. HELPERS (Toast, Theme, ViewMode, Dates, PWA)
+    // 5. HELPERS (Toast, Theme, ViewMode, Dates, PWA)
     // =========================================================
     let toastTimer = null;
     function showToast(msg) {
@@ -1203,7 +1337,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 5. GOOGLE AUTH & CLOUD SYNC LAYER
+    // 6. GOOGLE AUTH & CLOUD SYNC LAYER
     // =========================================================
     async function signInWithGoogle() {
       if (!auth) { showToast("Firebase Auth not initialized"); return; }
@@ -1362,7 +1496,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 6. ITEM ACTIONS
+    // 7. ITEM ACTIONS
     // =========================================================
     function adjustCount(id, delta) {
       const item = inventoryItems.find(x => x.id === id);
@@ -1439,7 +1573,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 7. RENDERING
+    // 8. RENDERING
     // =========================================================
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -1525,7 +1659,7 @@ service cloud.firestore {
         .sort((a, b) => daysUntil(a.expiry) - daysUntil(b.expiry));
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">No items match this view. Tap <b>+ Add</b> or <b>Scan</b> to add groceries.</div>`;
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">No items match this view. Tap <b>+ Add</b>, <b>Scan</b>, or <b>Receipt</b> to add groceries.</div>`;
         return;
       }
 
@@ -1536,9 +1670,9 @@ service cloud.firestore {
 
         const controls = item.mode === "count"
           ? `<div class="flex items-center gap-1.5">
-              <button onclick="adjustCount('${item.id}', -1)" class="btn-tactile w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-white/10 hover:bg-rose-500/20 font-extrabold text-sm">-1</button>
+              <button onclick="adjustCount('${item.id}', -1)" aria-label="Decrease quantity" title="Decrease quantity" class="btn-tactile w-9 h-9 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-600 dark:text-rose-400 hover:text-white border border-rose-500/45 font-black text-xl leading-none flex items-center justify-center shadow-sm">&minus;</button>
               <span class="px-2 font-mono text-sm font-bold">${item.qty} <span class="text-[11px] font-sans font-normal text-slate-400">${escapeHtml(item.unit)}</span></span>
-              <button onclick="adjustCount('${item.id}', 1)" class="btn-tactile w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-white/10 hover:bg-emerald-500/20 font-extrabold text-sm">+1</button>
+              <button onclick="adjustCount('${item.id}', 1)" aria-label="Increase quantity" title="Increase quantity" class="btn-tactile w-9 h-9 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-slate-950 border border-emerald-500/45 font-black text-xl leading-none flex items-center justify-center shadow-sm">+</button>
             </div>`
           : `<div class="flex items-center gap-1">
               ${["Full", "Half", "Low", "Out"].map(st => `
@@ -1657,10 +1791,10 @@ service cloud.firestore {
             </div>
             <div class="grid grid-cols-2 gap-2">
               ${item.mode === "count"
-                ? `<button onclick="adjustCount('${item.id}', -1)" class="btn-tactile py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-slate-950 font-extrabold text-base">-1</button>`
-                : `<button onclick="setItemStatus('${item.id}', 'Low')" class="btn-tactile py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-slate-950 font-extrabold text-sm">Low</button>`
+                ? `<button onclick="adjustCount('${item.id}', -1)" aria-label="Decrease quantity" class="btn-tactile py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-600 dark:text-rose-400 hover:text-white border border-rose-500/45 font-black text-2xl leading-none flex items-center justify-center">&minus;</button>`
+                : `<button onclick="setItemStatus('${item.id}', 'Low')" class="btn-tactile py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-slate-950 border border-amber-500/40 font-extrabold text-sm">Low</button>`
               }
-              <button onclick="markItemOut('${item.id}')" class="btn-tactile py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-500 hover:text-white font-extrabold text-sm">Out</button>
+              <button onclick="markItemOut('${item.id}')" class="btn-tactile py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-600 dark:text-rose-300 hover:text-white border border-rose-500/40 font-extrabold text-sm">Out</button>
             </div>
           </div>
         `;
@@ -1668,7 +1802,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 8. AI + AUTO ITEM SEARCH & SUGGESTED EXPIRATION DATES
+    // 9. AI + AUTO ITEM SEARCH & SUGGESTED EXPIRATION DATES
     // =========================================================
     function saveGeminiApiKey() {
       const val = (document.getElementById("gemini-key-input")?.value || "").trim();
@@ -1679,6 +1813,7 @@ service cloud.firestore {
         localStorage.removeItem(STORAGE_KEY_GEMINI_KEY);
         showToast("Gemini AI key cleared");
       }
+      updateReceiptKeyBanner();
     }
 
     function showExpirySuggestion(days, zone, label, note = "") {
@@ -1728,24 +1863,26 @@ service cloud.firestore {
       if (box) box.classList.add("hidden");
     }
 
-    function renderSuggestionList(localMatches, webMatches = []) {
+    function renderSuggestionList(localMatches, webMatches = [], aiMatches = []) {
       const box = document.getElementById("item-suggestions");
       if (!box) return;
-      const combined = [...localMatches, ...webMatches];
+      const combined = [...aiMatches, ...localMatches, ...webMatches];
       if (!combined.length) {
         box.classList.add("hidden");
         return;
       }
       box.innerHTML = combined.map((m, idx) => {
         const d = (m.days && m.days[m.zone]) || (SHELF_LIFE_DAYS[m.zone] && SHELF_LIFE_DAYS[m.zone][m.category]) || 14;
-        const badge = m.source === "off"
-          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 font-bold">Web</span>`
-          : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">~${d}d</span>`;
+        const badge = m.source === "ai"
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 font-extrabold">✨ AI ~${d}d</span>`
+          : m.source === "off"
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">Web</span>`
+            : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">~${d}d</span>`;
         return `
           <button type="button" data-sidx="${idx}" class="suggestion-row w-full text-left px-3.5 py-2.5 hover:bg-emerald-500/10 flex items-center justify-between gap-2 transition-colors">
             <div class="min-w-0">
               <div class="text-xs font-bold truncate">${CATEGORY_EMOJIS[m.category] || "📦"} ${escapeHtml(m.name)}</div>
-              <div class="text-[10px] text-slate-400">${escapeHtml(m.zone)} &bull; ${escapeHtml(m.category)} &bull; Est. ${d} days</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHtml(m.zone)} &bull; ${escapeHtml(m.category)} &bull; Est. ${d}d${m.note ? ` &bull; ${escapeHtml(m.note)}` : ""}</div>
             </div>
             ${badge}
           </button>
@@ -1757,7 +1894,7 @@ service cloud.firestore {
       box.classList.remove("hidden");
     }
 
-    async function triggerAiItemLookup(manualClick = false) {
+    async function triggerAiItemLookup(manualClick = false, localMatches = [], webMatches = []) {
       const q = (document.getElementById("f-name")?.value || "").trim();
       const statusEl = document.getElementById("smart-search-status");
       if (q.length < 2) {
@@ -1768,7 +1905,7 @@ service cloud.firestore {
       const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
       if (!apiKey) {
         if (manualClick) {
-          showToast("Add a Gemini API key in Account & Sync Setup for AI search");
+          showToast("Add a free Gemini API key in Account, AI & Sync Setup");
           openSetupModal();
         }
         return;
@@ -1776,51 +1913,52 @@ service cloud.firestore {
 
       const selectedZone = document.getElementById("f-zone").value;
       if (statusEl) {
-        statusEl.textContent = "✨ AI estimating shelf life...";
+        statusEl.textContent = "✨ AI searching & estimating shelf life...";
         statusEl.classList.remove("hidden");
       }
 
       try {
-        const prompt = `Identify the kitchen grocery item "${q}". Return ONLY valid JSON with keys:
-"name" (clean product name),
+        const prompt = `Identify the kitchen grocery or food item "${q}". Return ONLY valid JSON with keys:
+"name" (clean, properly capitalized food name),
 "zone" (one of: "Fridge", "Freezer", "Pantry"),
 "category" (one of: "Meat & Poultry", "Dairy & Eggs", "Produce", "Sauces & Spices", "Grains & Dry", "Beverages", "Frozen Meals", "Other"),
 "days" (object with integer shelf-life days for "Fridge", "Freezer", and "Pantry"),
-"note" (very short 5-8 word food safety tip for storing it).`;
+"note" (very short 4-7 word storage tip).`;
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-          })
-        });
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error("Empty AI response");
-        const parsed = JSON.parse(rawText);
+        const parsed = await callGeminiJson([{ text: prompt }], GEMINI_TEXT_MODELS);
 
-        const validZones = ["Fridge", "Freezer", "Pantry"];
-        const validCats = Object.keys(CATEGORY_EMOJIS);
-        const zone = validZones.includes(parsed.zone) ? parsed.zone : selectedZone;
-        const category = validCats.includes(parsed.category) ? parsed.category : "Other";
+        const zone = VALID_ZONES.includes(parsed.zone) ? parsed.zone : selectedZone;
+        const category = VALID_CATEGORIES.includes(parsed.category) ? parsed.category : "Other";
         const daysObj = parsed.days || {};
-        const bestDays = Number(daysObj[zone]) || (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][category]) || 14;
+        const bestDays = Math.max(1, Number(daysObj[zone]) || (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][category]) || 14);
 
-        currentSuggestedFood = { name: parsed.name || q, zone, category, days: daysObj, note: parsed.note || "" };
-        if (manualClick && parsed.name) document.getElementById("f-name").value = parsed.name;
-        document.getElementById("f-zone").value = zone;
-        document.getElementById("f-category").value = category;
-        document.getElementById("f-expiry").value = addDaysISO(bestDays);
-        showExpirySuggestion(bestDays, zone, `AI: ${parsed.name || q}`, parsed.note || "");
+        const aiItem = {
+          name: parsed.name || q,
+          zone,
+          category,
+          days: {
+            Fridge: Math.max(1, Number(daysObj.Fridge) || (SHELF_LIFE_DAYS.Fridge[category] || 7)),
+            Freezer: Math.max(1, Number(daysObj.Freezer) || (SHELF_LIFE_DAYS.Freezer[category] || 120)),
+            Pantry: Math.max(1, Number(daysObj.Pantry) || (SHELF_LIFE_DAYS.Pantry[category] || 30))
+          },
+          note: parsed.note || "",
+          source: "ai"
+        };
+
+        currentSuggestedFood = aiItem;
         if (manualClick) {
-          closeItemSuggestions();
+          selectSmartSuggestion(aiItem);
           showToast("AI filled zone, category & expiration!");
+        } else {
+          document.getElementById("f-zone").value = zone;
+          document.getElementById("f-category").value = category;
+          document.getElementById("f-expiry").value = addDaysISO(bestDays);
+          showExpirySuggestion(bestDays, zone, `AI: ${aiItem.name}`, aiItem.note);
+          renderSuggestionList(localMatches, webMatches, [aiItem]);
         }
       } catch (err) {
         console.warn("AI lookup error:", err);
-        if (manualClick) showToast("AI lookup failed — check API key in Setup");
+        if (manualClick) showToast("AI lookup failed — verify your Gemini API key in Setup");
       } finally {
         if (statusEl) {
           statusEl.textContent = "✨ Searching...";
@@ -1846,6 +1984,7 @@ service cloud.firestore {
       const localMatches = SMART_FOOD_DB
         .filter(f => f.name.toLowerCase().includes(lower))
         .slice(0, 5);
+      let latestWebMatches = [];
 
       if (localMatches.length) {
         renderSuggestionList(localMatches);
@@ -1869,7 +2008,7 @@ service cloud.firestore {
             const data = await res.json();
             const currentVal = (document.getElementById("f-name")?.value || "").trim().toLowerCase();
             if (currentVal !== lower) return;
-            const webMatches = (data.products || [])
+            latestWebMatches = (data.products || [])
               .filter(p => p.product_name)
               .map(p => {
                 const brand = p.brands ? p.brands.split(",")[0].trim() : "";
@@ -1878,19 +2017,18 @@ service cloud.firestore {
                 const { zone, category } = inferZoneCategoryFromTags(p.categories_tags || [], fullName);
                 return { name: fullName, zone, category, source: "off" };
               });
-            renderSuggestionList(localMatches, webMatches);
+            renderSuggestionList(localMatches, latestWebMatches);
           } catch {
           } finally {
             if (statusEl) statusEl.classList.add("hidden");
           }
         }, 420);
 
-        // Automatic AI estimate if user configured a Gemini API key
         if ((localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim()) {
           aiDebounceTimer = setTimeout(() => {
             const currentVal = (document.getElementById("f-name")?.value || "").trim().toLowerCase();
-            if (currentVal === lower) triggerAiItemLookup(false);
-          }, 950);
+            if (currentVal === lower) triggerAiItemLookup(false, localMatches, latestWebMatches);
+          }, 900);
         }
       }
     }
@@ -1898,17 +2036,393 @@ service cloud.firestore {
     function inferZoneCategoryFromTags(tagsArr, name = "") {
       const tags = (tagsArr.join(" ") + " " + name).toLowerCase();
       if (/frozen|ice cream|edamame/.test(tags)) return { zone: "Freezer", category: "Frozen Meals" };
-      if (/meat|poultry|chicken|beef|pork|salmon|turkey/.test(tags)) return { zone: "Fridge", category: "Meat & Poultry" };
-      if (/dairy|egg|milk|cheese|yogurt|butter/.test(tags)) return { zone: "Fridge", category: "Dairy & Eggs" };
-      if (/produce|vegetable|fruit|spinach|broccoli|apple|berry/.test(tags)) return { zone: "Fridge", category: "Produce" };
-      if (/sauce|condiment|ketchup|buffalo|dressing|spice/.test(tags)) return { zone: "Fridge", category: "Sauces & Spices" };
-      if (/beverage|soda|drink|juice|water/.test(tags)) return { zone: "Fridge", category: "Beverages" };
-      if (/cereal|rice|pasta|bread|oat|grain/.test(tags)) return { zone: "Pantry", category: "Grains & Dry" };
+      if (/meat|poultry|chicken|beef|pork|salmon|turkey|steak|bacon|sausage|brat/.test(tags)) return { zone: "Fridge", category: "Meat & Poultry" };
+      if (/dairy|egg|milk|cheese|yogurt|butter|cream/.test(tags)) return { zone: "Fridge", category: "Dairy & Eggs" };
+      if (/produce|vegetable|fruit|spinach|broccoli|apple|berry|lettuce|onion|pepper|carrot|lemon|tomato|avocado|banana|potato|garlic/.test(tags)) return { zone: "Fridge", category: "Produce" };
+      if (/sauce|condiment|ketchup|buffalo|dressing|spice|mayo|mustard|oil|curry|salsa/.test(tags)) return { zone: "Fridge", category: "Sauces & Spices" };
+      if (/beverage|soda|drink|juice|water|shake|tea|coffee/.test(tags)) return { zone: "Fridge", category: "Beverages" };
+      if (/cereal|rice|pasta|bread|oat|grain|tortilla|flour|cracker|chip/.test(tags)) return { zone: "Pantry", category: "Grains & Dry" };
       return { zone: "Pantry", category: "Other" };
     }
 
     // =========================================================
-    // 9. MODALS & FORMS
+    // 10. RECEIPT IMPORTER (AI Vision Photo + Digital Text)
+    // =========================================================
+    function updateReceiptKeyBanner() {
+      const hasKey = Boolean((localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim());
+      document.getElementById("receipt-nokey-banner")?.classList.toggle("hidden", hasKey);
+    }
+
+    function setReceiptMode(mode) {
+      receiptMode = mode === "text" ? "text" : "photo";
+      const photoBtn = document.getElementById("receipt-tab-photo");
+      const textBtn = document.getElementById("receipt-tab-text");
+      const photoPanel = document.getElementById("receipt-photo-panel");
+      const textPanel = document.getElementById("receipt-text-panel");
+
+      const activeCls = "btn-tactile py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-sm";
+      const inactiveCls = "btn-tactile py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300";
+
+      if (photoBtn) photoBtn.className = receiptMode === "photo" ? activeCls : inactiveCls;
+      if (textBtn) textBtn.className = receiptMode === "text" ? activeCls : inactiveCls;
+      photoPanel?.classList.toggle("hidden", receiptMode !== "photo");
+      textPanel?.classList.toggle("hidden", receiptMode !== "text");
+    }
+
+    function openReceiptModal() {
+      receiptParsedItems = [];
+      document.getElementById("receipt-textarea").value = "";
+      document.getElementById("receipt-camera-input").value = "";
+      document.getElementById("receipt-file-input").value = "";
+      document.getElementById("receipt-preview-wrap").classList.add("hidden");
+      document.getElementById("receipt-preview-wrap").classList.remove("flex");
+      document.getElementById("receipt-loading").classList.add("hidden");
+      document.getElementById("receipt-loading").classList.remove("flex");
+      document.getElementById("receipt-results-wrap").classList.add("hidden");
+      updateReceiptKeyBanner();
+      setReceiptMode((localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim() ? "photo" : "text");
+      renderReceiptReviewList();
+      document.getElementById("receipt-modal").classList.remove("hidden");
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receipt-modal").classList.add("hidden");
+    }
+
+    function setReceiptLoading(isLoading, label = "Scanning receipt...") {
+      const el = document.getElementById("receipt-loading");
+      const txt = document.getElementById("receipt-loading-text");
+      if (txt) txt.textContent = label;
+      if (!el) return;
+      el.classList.toggle("hidden", !isLoading);
+      el.classList.toggle("flex", isLoading);
+    }
+
+    function compressImageToJpegBase64(file, maxDim = 1600) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            resolve({ dataUrl, base64: dataUrl.split(",")[1] });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function normalizeReceiptItems(rawItems) {
+      return (Array.isArray(rawItems) ? rawItems : [])
+        .filter(x => x && String(x.name || "").trim().length >= 2)
+        .map((x, idx) => {
+          const name = String(x.name).trim();
+          const zone = VALID_ZONES.includes(x.zone) ? x.zone : inferZoneCategoryFromTags([], name).zone;
+          const category = VALID_CATEGORIES.includes(x.category) ? x.category : inferZoneCategoryFromTags([], name).category;
+          const fallbackDays = (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][category]) || 14;
+          const days = Math.max(1, Math.min(730, Math.round(Number(x.expiryDays || x.days || fallbackDays))));
+          const qty = Math.max(1, Math.round(Number(x.qty || 1)));
+          return {
+            rid: "rcpt-" + idx + "-" + Date.now(),
+            selected: true,
+            name,
+            qty,
+            zone,
+            category,
+            expiry: addDaysISO(days)
+          };
+        });
+    }
+
+    async function handleReceiptImageFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const { dataUrl, base64 } = await compressImageToJpegBase64(file);
+        const prevWrap = document.getElementById("receipt-preview-wrap");
+        const prevImg = document.getElementById("receipt-preview-img");
+        const prevStatus = document.getElementById("receipt-photo-status");
+        if (prevImg) prevImg.src = dataUrl;
+        prevWrap?.classList.remove("hidden");
+        prevWrap?.classList.add("flex");
+
+        const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
+        if (!apiKey) {
+          if (prevStatus) prevStatus.textContent = "Add a free Gemini API key in Setup to scan photos.";
+          showToast("Add a free Gemini API key in Setup for photo scanning");
+          return;
+        }
+
+        if (prevStatus) prevStatus.textContent = "Analyzing receipt photo with Gemini AI...";
+        setReceiptLoading(true, "Reading receipt photo with Gemini AI...");
+
+        const prompt = `Extract all grocery/food items from this receipt image.
+Ignore store headers, dates, subtotals, tax, discounts, coupons, bag fees, payment lines, and non-food items.
+Expand receipt abbreviations into clear, readable grocery names (e.g., "BNLS CHKN THGH" -> "Boneless Chicken Thighs").
+Return ONLY valid JSON matching this schema:
+{
+  "items": [
+    {
+      "name": "Clean Food Name",
+      "qty": 1,
+      "zone": "Fridge" | "Freezer" | "Pantry",
+      "category": "Meat & Poultry" | "Dairy & Eggs" | "Produce" | "Sauces & Spices" | "Grains & Dry" | "Beverages" | "Frozen Meals" | "Other",
+      "expiryDays": 7
+    }
+  ]
+}`;
+
+        const parsed = await callGeminiJson([
+          { text: prompt },
+          { inlineData: { mimeType: "image/jpeg", data: base64 } }
+        ], GEMINI_VISION_MODELS);
+
+        receiptParsedItems = normalizeReceiptItems(parsed.items || parsed);
+        if (prevStatus) {
+          prevStatus.textContent = receiptParsedItems.length
+            ? `Found ${receiptParsedItems.length} grocery items — review below!`
+            : "No grocery items detected. Try a clearer photo or Paste Digital Receipt.";
+        }
+        renderReceiptReviewList();
+        if (receiptParsedItems.length) showToast(`Extracted ${receiptParsedItems.length} items from receipt!`);
+        else showToast("No grocery items found in that photo");
+      } catch (err) {
+        console.error("Receipt photo scan failed:", err);
+        const prevStatus = document.getElementById("receipt-photo-status");
+        if (prevStatus) prevStatus.textContent = "Scan failed — check API key or try a clearer image.";
+        showToast("Receipt scan error: " + (err.message || "Check Gemini API key"));
+      } finally {
+        setReceiptLoading(false);
+      }
+    }
+
+    function parseReceiptTextOffline(rawText) {
+      const skipPattern = /^(sub\s*total|subtotal|total|tax|sales\s*tax|balance|change|cash|visa|mastercard|amex|discover|debit|credit|savings|you\s*saved|discount|coupon|bag\s*fee|delivery|tip|order\s*#|store\s*#|thank\s*you|receipt|item\s*count|qty|price)/i;
+      const lines = rawText.split("\n").map(l => l.trim()).filter(Boolean);
+      const results = [];
+
+      for (const line of lines) {
+        if (skipPattern.test(line)) continue;
+        // Strip trailing prices, tax flags (F/T/N), and weights like 2.45 LB
+        let cleaned = line
+          .replace(/\$?\d+\.\d{2}\s*[FTN]?\s*$/i, "")
+          .replace(/\b\d+(\.\d+)?\s*(lb|lbs|oz|ct|pk|ea)\b/gi, "")
+          .replace(/\b\d{6,}\b/g, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+
+        if (!cleaned || cleaned.length < 2 || skipPattern.test(cleaned)) continue;
+        if (/^[\d\W]+$/.test(cleaned)) continue;
+
+        let qty = 1;
+        const qtyMatch = cleaned.match(/^(\d+)\s*[xX@*]\s+(.+)$/) || cleaned.match(/^(\d+)\s+(.+)$/);
+        if (qtyMatch && Number(qtyMatch[1]) > 0 && Number(qtyMatch[1]) <= 50) {
+          qty = Number(qtyMatch[1]);
+          cleaned = qtyMatch[2].trim();
+        }
+        if (cleaned.length < 2) continue;
+
+        const lower = cleaned.toLowerCase();
+        const dbMatch = SMART_FOOD_DB.find(f => lower.includes(f.name.toLowerCase()) || f.name.toLowerCase().includes(lower));
+        if (dbMatch) {
+          results.push({
+            name: dbMatch.name,
+            qty,
+            zone: dbMatch.zone,
+            category: dbMatch.category,
+            expiryDays: dbMatch.days[dbMatch.zone] || 14
+          });
+        } else {
+          const pretty = cleaned.replace(/\b\w+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+          const { zone, category } = inferZoneCategoryFromTags([], pretty);
+          const expiryDays = (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][category]) || 14;
+          results.push({ name: pretty, qty, zone, category, expiryDays });
+        }
+      }
+      return normalizeReceiptItems(results);
+    }
+
+    async function parseReceiptTextAction() {
+      const rawText = (document.getElementById("receipt-textarea")?.value || "").trim();
+      if (!rawText) {
+        showToast("Paste receipt text first");
+        return;
+      }
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
+      if (apiKey) {
+        setReceiptLoading(true, "Extracting grocery items with Gemini AI...");
+        try {
+          const prompt = `Extract all grocery/food items from this pasted receipt text.
+Ignore totals, tax, fees, discounts, payment lines, and non-food items.
+Expand abbreviations into clear readable food names.
+Return ONLY valid JSON:
+{
+  "items": [
+    {
+      "name": "Clean Food Name",
+      "qty": 1,
+      "zone": "Fridge" | "Freezer" | "Pantry",
+      "category": "Meat & Poultry" | "Dairy & Eggs" | "Produce" | "Sauces & Spices" | "Grains & Dry" | "Beverages" | "Frozen Meals" | "Other",
+      "expiryDays": 7
+    }
+  ]
+}
+
+RECEIPT TEXT:
+${rawText}`;
+          const parsed = await callGeminiJson([{ text: prompt }], GEMINI_TEXT_MODELS);
+          receiptParsedItems = normalizeReceiptItems(parsed.items || parsed);
+          renderReceiptReviewList();
+          showToast(`AI extracted ${receiptParsedItems.length} items!`);
+          return;
+        } catch (err) {
+          console.warn("AI receipt text parse failed, using offline parser:", err);
+        } finally {
+          setReceiptLoading(false);
+        }
+      }
+
+      receiptParsedItems = parseReceiptTextOffline(rawText);
+      renderReceiptReviewList();
+      if (receiptParsedItems.length) showToast(`Parsed ${receiptParsedItems.length} items!`);
+      else showToast("Couldn't detect grocery lines — check the pasted text");
+    }
+
+    function updateReceiptItemField(idx, field, val) {
+      const item = receiptParsedItems[idx];
+      if (!item) return;
+      if (field === "selected") item.selected = Boolean(val);
+      else if (field === "name") item.name = val;
+      else if (field === "qty") item.qty = Math.max(1, Number(val || 1));
+      else if (field === "zone") {
+        item.zone = val;
+        const d = (SHELF_LIFE_DAYS[val] && SHELF_LIFE_DAYS[val][item.category]) || 14;
+        item.expiry = addDaysISO(d);
+        renderReceiptReviewList();
+        return;
+      } else if (field === "category") {
+        item.category = val;
+        const d = (SHELF_LIFE_DAYS[item.zone] && SHELF_LIFE_DAYS[item.zone][val]) || 14;
+        item.expiry = addDaysISO(d);
+        renderReceiptReviewList();
+        return;
+      } else if (field === "expiry") item.expiry = val;
+      updateReceiptImportButton();
+    }
+
+    function adjustReceiptItemQty(idx, delta) {
+      const item = receiptParsedItems[idx];
+      if (!item) return;
+      item.qty = Math.max(1, Number(item.qty || 1) + delta);
+      renderReceiptReviewList();
+    }
+
+    function removeReceiptParsedItem(idx) {
+      receiptParsedItems.splice(idx, 1);
+      renderReceiptReviewList();
+    }
+
+    function toggleAllReceiptItems(checked) {
+      receiptParsedItems.forEach(x => { x.selected = checked; });
+      renderReceiptReviewList();
+    }
+
+    function updateReceiptImportButton() {
+      const count = receiptParsedItems.filter(x => x.selected && x.name.trim()).length;
+      const countEl = document.getElementById("receipt-selected-count");
+      const btn = document.getElementById("btn-import-receipt");
+      if (countEl) countEl.textContent = count;
+      if (btn) {
+        btn.disabled = count === 0;
+        btn.textContent = count > 0 ? `Import Selected (${count})` : "Import Selected";
+      }
+    }
+
+    function renderReceiptReviewList() {
+      const wrap = document.getElementById("receipt-results-wrap");
+      const listEl = document.getElementById("receipt-items-list");
+      if (!wrap || !listEl) return;
+
+      if (!receiptParsedItems.length) {
+        wrap.classList.add("hidden");
+        listEl.innerHTML = "";
+        updateReceiptImportButton();
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      listEl.innerHTML = receiptParsedItems.map((item, idx) => `
+        <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border ${item.selected ? "border-emerald-500/35" : "border-slate-300/40 dark:border-white/10 opacity-60"} space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" ${item.selected ? "checked" : ""} onchange="updateReceiptItemField(${idx}, 'selected', this.checked)" class="rounded accent-emerald-500 w-4 h-4 shrink-0" />
+            <input type="text" value="${escapeHtml(item.name)}" oninput="updateReceiptItemField(${idx}, 'name', this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-300/60 dark:border-white/10 text-xs font-bold" />
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="adjustReceiptItemQty(${idx}, -1)" aria-label="Decrease quantity" class="btn-tactile w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-600 dark:text-rose-400 hover:text-white border border-rose-500/40 font-black text-base leading-none flex items-center justify-center">&minus;</button>
+              <span class="w-6 text-center font-mono text-xs font-bold">${item.qty}</span>
+              <button type="button" onclick="adjustReceiptItemQty(${idx}, 1)" aria-label="Increase quantity" class="btn-tactile w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-slate-950 border border-emerald-500/40 font-black text-base leading-none flex items-center justify-center">+</button>
+            </div>
+            <button type="button" onclick="removeReceiptParsedItem(${idx})" class="btn-tactile p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white text-xs" title="Remove row">🗑️</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pl-6">
+            <select onchange="updateReceiptItemField(${idx}, 'zone', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-semibold">
+              ${VALID_ZONES.map(z => `<option value="${z}" ${item.zone === z ? "selected" : ""}>${z}</option>`).join("")}
+            </select>
+            <select onchange="updateReceiptItemField(${idx}, 'category', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-semibold">
+              ${VALID_CATEGORIES.map(c => `<option value="${c}" ${item.category === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+            <input type="date" value="${item.expiry}" onchange="updateReceiptItemField(${idx}, 'expiry', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono" />
+          </div>
+        </div>
+      `).join("");
+
+      updateReceiptImportButton();
+    }
+
+    function importSelectedReceiptItems() {
+      const toAdd = receiptParsedItems.filter(x => x.selected && x.name.trim());
+      if (!toAdd.length) return;
+      toAdd.forEach((entry, idx) => {
+        upsertItem({
+          id: "rcpt-" + Date.now() + "-" + idx,
+          name: entry.name.trim(),
+          zone: entry.zone,
+          category: entry.category,
+          mode: "count",
+          qty: Math.max(1, Number(entry.qty || 1)),
+          unit: "pcs",
+          par: 1,
+          status: "Full",
+          expiry: entry.expiry,
+          staple: false,
+          hideFromShopping: false
+        });
+      });
+      closeReceiptModal();
+      showToast(`Imported ${toAdd.length} receipt item${toAdd.length === 1 ? "" : "s"}!`);
+    }
+
+    // =========================================================
+    // 11. MODALS & FORMS
     // =========================================================
     function toggleQuantityFields() {
       const mode = document.getElementById("f-mode").value;
@@ -2078,7 +2592,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 10. BARCODE SCANNER & OPEN FOOD FACTS
+    // 12. BARCODE SCANNER & OPEN FOOD FACTS
     // =========================================================
     function playBeep() {
       try {
@@ -2222,7 +2736,7 @@ service cloud.firestore {
     });
 
     // =========================================================
-    // 11. INITIALIZATION (Local-First + Multi-User Google Auth)
+    // 13. INITIALIZATION (Local-First + Multi-User Google Auth)
     // =========================================================
     async function initApp() {
       const params = new URLSearchParams(window.location.search);
@@ -2298,6 +2812,16 @@ service cloud.firestore {
       removeApprovedUser,
       saveGeminiApiKey,
       triggerAiItemLookup,
+      openReceiptModal,
+      closeReceiptModal,
+      setReceiptMode,
+      handleReceiptImageFile,
+      parseReceiptTextAction,
+      updateReceiptItemField,
+      adjustReceiptItemQty,
+      removeReceiptParsedItem,
+      toggleAllReceiptItems,
+      importSelectedReceiptItems,
       openAddModal,
       openEditModal,
       closeAddModal,
