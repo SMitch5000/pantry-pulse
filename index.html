@@ -208,6 +208,9 @@
           <button onclick="openReceiptModal()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold border border-indigo-500/30" title="Import Groceries from a Receipt Photo or Text">
             <span>🧾</span> Receipt
           </button>
+          <button onclick="openVisionModal('shelf')" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 text-xs sm:text-sm font-bold border border-cyan-500/30" title="Fridge Shelf Scan &amp; Best By Label Reader (Gemini Vision)">
+            <span>📸</span> Shelf
+          </button>
           <button onclick="openAddModal()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             Add
@@ -446,7 +449,13 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Expiration Date</label>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Expiration Date</label>
+              <label id="modal-bestby-btn" class="btn-tactile inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-[10px] font-extrabold cursor-pointer" title="Scan printed Best By / Use By date with Gemini Vision">
+                <span id="modal-bestby-label">📷 Best By</span>
+                <input id="modal-bestby-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleModalBestByPhoto(event)" />
+              </label>
+            </div>
             <input id="f-expiry" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm font-mono" />
           </div>
         </div>
@@ -582,6 +591,140 @@
     </div>
   </div>
 
+  <!-- ==================== FRIDGE SHELF SCAN & BEST BY LABEL READER MODAL ==================== -->
+  <div id="vision-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold flex items-center gap-2"><span>📸</span> Shelf Scan &amp; Best By Reader</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Snap a fridge/pantry shelf to stock multiple items at once, or read printed &ldquo;Best By&rdquo; / &ldquo;Use By&rdquo; labels via Gemini Vision.</p>
+        </div>
+        <button onclick="closeVisionModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg shrink-0">&times;</button>
+      </div>
+
+      <!-- Mode Switch Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10">
+        <button type="button" id="vision-tab-shelf" onclick="setVisionMode('shelf')" class="btn-tactile py-2 rounded-xl text-xs font-extrabold">🧊 Fridge / Shelf Scan</button>
+        <button type="button" id="vision-tab-label" onclick="setVisionMode('label')" class="btn-tactile py-2 rounded-xl text-xs font-extrabold">🏷️ &ldquo;Best By&rdquo; Label Reader</button>
+      </div>
+
+      <!-- Missing API Key Banner -->
+      <div id="vision-nokey-banner" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-amber-700 dark:text-amber-300 font-semibold">Shelf scanning and &ldquo;Best By&rdquo; label reading use your free Gemini AI key.</span>
+        <button type="button" onclick="closeVisionModal(); openSetupModal();" class="btn-tactile px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px]">Add Free Key</button>
+      </div>
+
+      <!-- SHELF SCAN PANEL -->
+      <div id="vision-shelf-panel" class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Target Storage Zone:</span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-vzone="Fridge" onclick="setVisionZoneHint('Fridge')" class="vzone-btn btn-tactile px-2.5 py-1 rounded-lg text-[11px] font-bold">❄️ Fridge</button>
+            <button type="button" data-vzone="Freezer" onclick="setVisionZoneHint('Freezer')" class="vzone-btn btn-tactile px-2.5 py-1 rounded-lg text-[11px] font-bold">🧊 Freezer</button>
+            <button type="button" data-vzone="Pantry" onclick="setVisionZoneHint('Pantry')" class="vzone-btn btn-tactile px-2.5 py-1 rounded-lg text-[11px] font-bold">🥫 Pantry</button>
+            <button type="button" data-vzone="Auto" onclick="setVisionZoneHint('Auto')" class="vzone-btn btn-tactile px-2.5 py-1 rounded-lg text-[11px] font-bold">✨ Auto</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="btn-tactile flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold cursor-pointer shadow-lg shadow-emerald-500/20">
+            <span>📸</span> Take Shelf Photo
+            <input id="shelf-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleShelfImageFile(event)" />
+          </label>
+          <label class="btn-tactile flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs sm:text-sm font-extrabold cursor-pointer">
+            <span>🖼️</span> Upload Shelf Photo
+            <input id="shelf-file-input" type="file" accept="image/*" class="hidden" onchange="handleShelfImageFile(event)" />
+          </label>
+        </div>
+
+        <div id="shelf-preview-wrap" class="hidden items-center gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10">
+          <img id="shelf-preview-img" src="" alt="Shelf preview" class="w-20 h-16 rounded-xl object-cover border border-white/10 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div id="shelf-photo-status" class="text-xs font-bold text-emerald-500">Ready to scan...</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Identifies visible foods, quantities, opened status, and any readable date stamps.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEST BY LABEL READER PANEL -->
+      <div id="vision-label-panel" class="hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="btn-tactile flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs sm:text-sm font-extrabold cursor-pointer shadow-lg shadow-cyan-500/20">
+            <span>🏷️</span> Snap &ldquo;Best By&rdquo; Label
+            <input id="label-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLabelImageFile(event)" />
+          </label>
+          <label class="btn-tactile flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 text-xs sm:text-sm font-extrabold cursor-pointer">
+            <span>🖼️</span> Upload Label Photo
+            <input id="label-file-input" type="file" accept="image/*" class="hidden" onchange="handleLabelImageFile(event)" />
+          </label>
+        </div>
+
+        <div id="label-preview-wrap" class="hidden items-center gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10">
+          <img id="label-preview-img" src="" alt="Label preview" class="w-16 h-16 rounded-xl object-cover border border-white/10 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div id="label-photo-status" class="text-xs font-bold text-cyan-500">Ready to read label...</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Reads printed BEST BY, USE BY, SELL BY, and EXP stamps—even angled or dot-matrix dates.</p>
+          </div>
+        </div>
+
+        <!-- Detected Label Result Card -->
+        <div id="label-result-card" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-3">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-300" id="label-type-badge">Best By Detected</div>
+              <div id="label-raw-text" class="text-xs font-mono text-slate-600 dark:text-slate-300 mt-0.5"></div>
+            </div>
+            <span id="label-days-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Detected Expiration Date</label>
+              <input id="label-result-date" type="date" class="w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-xs font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Detected Item Name</label>
+              <input id="label-result-name" type="text" placeholder="Item name (optional)" oninput="refreshLabelMatchOption()" class="w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div id="label-match-box" class="hidden p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-between gap-2 flex-wrap">
+            <span id="label-match-text" class="text-xs font-bold text-indigo-700 dark:text-indigo-300"></span>
+            <button type="button" onclick="applyLabelToMatchedItem()" class="btn-tactile px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">✅ Update Expiration</button>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 flex-wrap">
+            <button type="button" onclick="openAddModalFromLabelResult()" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">➕ Add / Merge Item with Date</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parsing Status Spinner -->
+      <div id="vision-loading" class="hidden items-center justify-center gap-2.5 py-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 text-xs font-bold text-cyan-600 dark:text-cyan-300">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin"></span>
+        <span id="vision-loading-text">Scanning with Gemini Vision...</span>
+      </div>
+
+      <!-- Shelf Scan Parsed Items Review List -->
+      <div id="shelf-results-wrap" class="hidden space-y-3 pt-2 border-t border-slate-300/40 dark:border-white/10">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs font-extrabold">Detected Shelf Items (<span id="shelf-selected-count">0</span> selected)</div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleAllShelfItems(true)" class="text-[11px] font-bold text-emerald-500 hover:underline">Select All</button>
+            <button type="button" onclick="toggleAllShelfItems(false)" class="text-[11px] font-bold text-slate-400 hover:underline">Clear</button>
+          </div>
+        </div>
+        <div id="shelf-items-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-300/40 dark:border-white/10">
+        <button type="button" onclick="closeVisionModal()" class="btn-tactile px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold">Close</button>
+        <button type="button" id="btn-import-shelf" onclick="importSelectedShelfItems()" disabled class="btn-tactile px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20">Import Selected</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MANAGE USERS MODAL (OWNER ONLY) ==================== -->
   <div id="users-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
@@ -701,7 +844,7 @@
       <!-- Gemini AI Key for Smart Item Search & Receipt Scanner -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Gemini API Key (Free Tier — AI Search &amp; Receipt Scanner)</label>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Gemini API Key (Free Tier — AI Search, Receipt &amp; Shelf Vision)</label>
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-500 hover:underline">Get Free Key &rarr;</a>
         </div>
         <div class="flex gap-2">
@@ -842,6 +985,12 @@ service cloud.firestore {
 
     let receiptMode = "photo";
     let receiptParsedItems = [];
+
+    let visionMode = "shelf";
+    let visionZoneHint = "Fridge";
+    let shelfParsedItems = [];
+    let lastLabelScanResult = null;
+    let matchedLabelItemId = null;
 
     let toastTimer = null;
     let pendingUndoAction = null;
@@ -2278,6 +2427,7 @@ service cloud.firestore {
         showToast("Gemini AI key cleared");
       }
       updateReceiptKeyBanner();
+      updateVisionKeyBanner();
     }
 
     function showExpirySuggestion(days, zone, label, note = "") {
@@ -2946,6 +3096,590 @@ ${rawText}`;
     }
 
     // =========================================================
+    // 10B. FRIDGE SHELF SCAN & "BEST BY" LABEL READER (GEMINI VISION)
+    // =========================================================
+    function updateVisionKeyBanner() {
+      const hasKey = Boolean((localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim());
+      document.getElementById("vision-nokey-banner")?.classList.toggle("hidden", hasKey);
+    }
+
+    function setVisionZoneHint(zone) {
+      visionZoneHint = ["Fridge", "Freezer", "Pantry", "Auto"].includes(zone) ? zone : "Fridge";
+      document.querySelectorAll(".vzone-btn").forEach(btn => {
+        const active = btn.dataset.vzone === visionZoneHint;
+        btn.className = "vzone-btn btn-tactile px-2.5 py-1 rounded-lg text-[11px] font-bold " + (
+          active
+            ? "bg-cyan-500 text-slate-950 shadow-sm"
+            : "bg-slate-200/70 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-white/10"
+        );
+      });
+    }
+
+    function setVisionMode(mode) {
+      visionMode = mode === "label" ? "label" : "shelf";
+      const shelfBtn = document.getElementById("vision-tab-shelf");
+      const labelBtn = document.getElementById("vision-tab-label");
+      const shelfPanel = document.getElementById("vision-shelf-panel");
+      const labelPanel = document.getElementById("vision-label-panel");
+      const shelfResults = document.getElementById("shelf-results-wrap");
+      const importBtn = document.getElementById("btn-import-shelf");
+
+      const activeCls = "btn-tactile py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shadow-sm";
+      const inactiveCls = "btn-tactile py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300";
+
+      if (shelfBtn) shelfBtn.className = visionMode === "shelf" ? activeCls : inactiveCls;
+      if (labelBtn) labelBtn.className = visionMode === "label" ? activeCls : inactiveCls;
+      shelfPanel?.classList.toggle("hidden", visionMode !== "shelf");
+      labelPanel?.classList.toggle("hidden", visionMode !== "label");
+      importBtn?.classList.toggle("hidden", visionMode !== "shelf");
+      if (visionMode !== "shelf") {
+        shelfResults?.classList.add("hidden");
+      } else if (shelfParsedItems.length) {
+        shelfResults?.classList.remove("hidden");
+      }
+    }
+
+    function setVisionLoading(isLoading, label = "Scanning with Gemini Vision...") {
+      const el = document.getElementById("vision-loading");
+      const txt = document.getElementById("vision-loading-text");
+      if (txt) txt.textContent = label;
+      if (!el) return;
+      el.classList.toggle("hidden", !isLoading);
+      el.classList.toggle("flex", isLoading);
+    }
+
+    function openVisionModal(mode = "shelf") {
+      shelfParsedItems = [];
+      lastLabelScanResult = null;
+      matchedLabelItemId = null;
+      ["shelf-camera-input", "shelf-file-input", "label-camera-input", "label-file-input"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      ["shelf-preview-wrap", "label-preview-wrap", "vision-loading"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+      document.getElementById("shelf-results-wrap")?.classList.add("hidden");
+      document.getElementById("label-result-card")?.classList.add("hidden");
+      updateVisionKeyBanner();
+      setVisionZoneHint(activeTab === "Freezer" || activeTab === "Pantry" ? activeTab : "Fridge");
+      setVisionMode(mode);
+      renderShelfReviewList();
+      document.getElementById("vision-modal")?.classList.remove("hidden");
+    }
+
+    function closeVisionModal() {
+      document.getElementById("vision-modal")?.classList.add("hidden");
+    }
+
+    function isValidIsoDate(str) {
+      return typeof str === "string" && /^\d{4}-\d{2}-\d{2}$/.test(str) && !Number.isNaN(Date.parse(str + "T00:00:00"));
+    }
+
+    function normalizeShelfItems(rawItems) {
+      return (Array.isArray(rawItems) ? rawItems : [])
+        .filter(x => x && String(x.name || "").trim().length >= 2)
+        .map((x, idx) => {
+          const name = String(x.name).trim();
+          const inferred = inferZoneCategoryFromTags([], name);
+          const zone = VALID_ZONES.includes(x.zone)
+            ? x.zone
+            : (VALID_ZONES.includes(visionZoneHint) ? visionZoneHint : inferred.zone);
+          const category = VALID_CATEGORIES.includes(x.category) ? x.category : inferred.category;
+          const isOpened = Boolean(x.opened);
+          let expiry = "";
+          let dateFromLabel = false;
+          if (isValidIsoDate(x.expiryDate)) {
+            expiry = x.expiryDate;
+            dateFromLabel = true;
+          } else {
+            const fallbackDays = isOpened
+              ? getOpenedShelfLifeDays(name, zone, category)
+              : ((SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][category]) || 10);
+            const days = Math.max(1, Math.min(730, Math.round(Number(x.expiryDays || fallbackDays))));
+            expiry = addDaysISO(days);
+          }
+          return {
+            sid: "shelf-" + idx + "-" + Date.now(),
+            selected: true,
+            name,
+            qty: Math.max(1, Math.round(Number(x.qty || 1))),
+            zone,
+            category,
+            opened: isOpened,
+            expiry,
+            dateFromLabel,
+            rawLabel: String(x.rawLabel || "").trim()
+          };
+        });
+    }
+
+    async function handleShelfImageFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const { dataUrl, base64 } = await compressImageToJpegBase64(file, 1600);
+        const prevWrap = document.getElementById("shelf-preview-wrap");
+        const prevImg = document.getElementById("shelf-preview-img");
+        const prevStatus = document.getElementById("shelf-photo-status");
+        if (prevImg) prevImg.src = dataUrl;
+        prevWrap?.classList.remove("hidden");
+        prevWrap?.classList.add("flex");
+
+        const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
+        if (!apiKey) {
+          if (prevStatus) prevStatus.textContent = "Add a free Gemini API key in Setup to scan shelves.";
+          showToast("Add a free Gemini API key in Setup for Shelf Vision");
+          return;
+        }
+
+        const today = todayISO();
+        const zoneNote = visionZoneHint === "Auto"
+          ? "Infer the most appropriate storage zone (Fridge, Freezer, or Pantry) for each item."
+          : `This photo was taken inside the user's ${visionZoneHint}, so default zone to "${visionZoneHint}" unless an item clearly belongs elsewhere.`;
+
+        if (prevStatus) prevStatus.textContent = "Identifying groceries on shelf with Gemini Vision...";
+        setVisionLoading(true, "Scanning shelf photo with Gemini Vision...");
+
+        const prompt = `You are a kitchen inventory vision assistant. Today's date is ${today}.
+Inspect this photo of a kitchen shelf and identify every visible food, beverage, condiment, produce item, or grocery container.
+${zoneNote}
+Combine identical items on the shelf into a single entry with an estimated integer "qty".
+If any package has a readable printed "Best By", "Use By", "Sell By", or "EXP" date, put the resolved YYYY-MM-DD date in "expiryDate" and the printed text in "rawLabel". Otherwise set "expiryDate" to "" and estimate realistic "expiryDays".
+Set "opened": true if a bottle, jar, bag, or carton appears visibly opened or partially consumed.
+Return ONLY valid JSON matching this schema:
+{
+  "items": [
+    {
+      "name": "Clean Food Name",
+      "qty": 1,
+      "zone": "Fridge" | "Freezer" | "Pantry",
+      "category": "Meat & Poultry" | "Dairy & Eggs" | "Produce" | "Sauces & Spices" | "Grains & Dry" | "Beverages" | "Frozen Meals" | "Other",
+      "opened": false,
+      "expiryDate": "YYYY-MM-DD or empty string",
+      "expiryDays": 7,
+      "rawLabel": ""
+    }
+  ]
+}`;
+
+        const parsed = await callGeminiJson([
+          { text: prompt },
+          { inlineData: { mimeType: "image/jpeg", data: base64 } }
+        ], GEMINI_VISION_MODELS);
+
+        shelfParsedItems = normalizeShelfItems(parsed.items || parsed);
+        if (prevStatus) {
+          prevStatus.textContent = shelfParsedItems.length
+            ? `Found ${shelfParsedItems.length} item${shelfParsedItems.length === 1 ? "" : "s"} on shelf — review below!`
+            : "No grocery items detected. Try a brighter or closer shelf photo.";
+        }
+        renderShelfReviewList();
+        if (shelfParsedItems.length) showToast(`Detected ${shelfParsedItems.length} shelf items!`);
+        else showToast("No grocery items detected in that shelf photo");
+      } catch (err) {
+        console.error("Shelf vision scan failed:", err);
+        const prevStatus = document.getElementById("shelf-photo-status");
+        if (prevStatus) prevStatus.textContent = "Scan failed — check API key or try a clearer photo.";
+        showToast("Shelf scan error: " + (err.message || "Check Gemini API key"));
+      } finally {
+        setVisionLoading(false);
+      }
+    }
+
+    function updateShelfItemField(idx, field, val) {
+      const item = shelfParsedItems[idx];
+      if (!item) return;
+      if (field === "selected") item.selected = Boolean(val);
+      else if (field === "name") item.name = val;
+      else if (field === "opened") {
+        item.opened = Boolean(val);
+        if (!item.dateFromLabel) {
+          const d = item.opened
+            ? getOpenedShelfLifeDays(item.name, item.zone, item.category)
+            : ((SHELF_LIFE_DAYS[item.zone] && SHELF_LIFE_DAYS[item.zone][item.category]) || 10);
+          item.expiry = addDaysISO(d);
+        }
+        renderShelfReviewList();
+        return;
+      } else if (field === "zone") {
+        item.zone = val;
+        if (!item.dateFromLabel) {
+          const d = item.opened
+            ? getOpenedShelfLifeDays(item.name, val, item.category)
+            : ((SHELF_LIFE_DAYS[val] && SHELF_LIFE_DAYS[val][item.category]) || 10);
+          item.expiry = addDaysISO(d);
+        }
+        renderShelfReviewList();
+        return;
+      } else if (field === "category") {
+        item.category = val;
+        if (!item.dateFromLabel) {
+          const d = item.opened
+            ? getOpenedShelfLifeDays(item.name, item.zone, val)
+            : ((SHELF_LIFE_DAYS[item.zone] && SHELF_LIFE_DAYS[item.zone][val]) || 10);
+          item.expiry = addDaysISO(d);
+        }
+        renderShelfReviewList();
+        return;
+      } else if (field === "expiry") {
+        item.expiry = val;
+        item.dateFromLabel = true;
+      }
+      updateShelfImportButton();
+    }
+
+    function adjustShelfItemQty(idx, delta) {
+      const item = shelfParsedItems[idx];
+      if (!item) return;
+      item.qty = Math.max(1, Number(item.qty || 1) + delta);
+      renderShelfReviewList();
+    }
+
+    function removeShelfParsedItem(idx) {
+      shelfParsedItems.splice(idx, 1);
+      renderShelfReviewList();
+    }
+
+    function toggleAllShelfItems(checked) {
+      shelfParsedItems.forEach(x => { x.selected = checked; });
+      renderShelfReviewList();
+    }
+
+    function updateShelfImportButton() {
+      const count = shelfParsedItems.filter(x => x.selected && x.name.trim()).length;
+      const countEl = document.getElementById("shelf-selected-count");
+      const btn = document.getElementById("btn-import-shelf");
+      if (countEl) countEl.textContent = count;
+      if (btn) {
+        btn.disabled = count === 0;
+        btn.textContent = count > 0 ? `Import Selected (${count})` : "Import Selected";
+      }
+    }
+
+    function renderShelfReviewList() {
+      const wrap = document.getElementById("shelf-results-wrap");
+      const listEl = document.getElementById("shelf-items-list");
+      if (!wrap || !listEl) return;
+
+      if (!shelfParsedItems.length || visionMode !== "shelf") {
+        wrap.classList.add("hidden");
+        listEl.innerHTML = "";
+        updateShelfImportButton();
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      listEl.innerHTML = shelfParsedItems.map((item, idx) => {
+        const dup = findDuplicateInventoryItem(item.name, item.zone);
+        const manualMatches = findMatchingManualShopItems(item.name);
+        const checksOff = Boolean((dup && isQueuedForShopping(dup)) || manualMatches.length);
+        const badges = [];
+        if (dup) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 border border-indigo-500/30 text-[10px] font-bold">🔁 Merge (+${item.qty})</span>`);
+        if (checksOff) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">🛒 Checks off list</span>`);
+        if (item.dateFromLabel) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">🏷️ Label Date</span>`);
+        return `
+        <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border ${item.selected ? "border-cyan-500/35" : "border-slate-300/40 dark:border-white/10 opacity-60"} space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" ${item.selected ? "checked" : ""} onchange="updateShelfItemField(${idx}, 'selected', this.checked)" class="rounded accent-cyan-500 w-4 h-4 shrink-0" />
+            <input type="text" value="${escapeHtml(item.name)}" oninput="updateShelfItemField(${idx}, 'name', this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-300/60 dark:border-white/10 text-xs font-bold" />
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="adjustShelfItemQty(${idx}, -1)" aria-label="Decrease quantity" class="btn-tactile w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-600 dark:text-rose-400 hover:text-white border border-rose-500/40 font-black text-base leading-none flex items-center justify-center">&minus;</button>
+              <span class="w-6 text-center font-mono text-xs font-bold">${item.qty}</span>
+              <button type="button" onclick="adjustShelfItemQty(${idx}, 1)" aria-label="Increase quantity" class="btn-tactile w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-slate-950 border border-emerald-500/40 font-black text-base leading-none flex items-center justify-center">+</button>
+            </div>
+            <button type="button" onclick="removeShelfParsedItem(${idx})" class="btn-tactile p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white text-xs" title="Remove row">🗑️</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap pl-6">
+            <button type="button" onclick="updateShelfItemField(${idx}, 'opened', ${!item.opened})" class="btn-tactile px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${item.opened ? "bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/40" : "bg-slate-200/70 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-300/50 dark:border-white/10"}">${item.opened ? "🔓 Opened" : "🔒 Unopened"}</button>
+            ${badges.join("")}
+          </div>
+          <div class="grid grid-cols-3 gap-2 pl-6">
+            <select onchange="updateShelfItemField(${idx}, 'zone', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-semibold">
+              ${VALID_ZONES.map(z => `<option value="${z}" ${item.zone === z ? "selected" : ""}>${z}</option>`).join("")}
+            </select>
+            <select onchange="updateShelfItemField(${idx}, 'category', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-semibold">
+              ${VALID_CATEGORIES.map(c => `<option value="${c}" ${item.category === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+            <input type="date" value="${item.expiry}" onchange="updateShelfItemField(${idx}, 'expiry', this.value)" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono" />
+          </div>
+        </div>
+      `;
+      }).join("");
+
+      updateShelfImportButton();
+    }
+
+    function importSelectedShelfItems() {
+      const toAdd = shelfParsedItems.filter(x => x.selected && x.name.trim());
+      if (!toAdd.length) return;
+      const nowIso = new Date().toISOString();
+      const prevSnapshots = new Map();
+      const createdIds = new Set();
+      let mergedCount = 0;
+      let addedCount = 0;
+      let autoCheckedOff = 0;
+      const processedNames = [];
+
+      toAdd.forEach((entry, idx) => {
+        const cleanName = entry.name.trim();
+        processedNames.push(cleanName);
+        const dup = findDuplicateInventoryItem(cleanName, entry.zone);
+        if (dup) {
+          if (!createdIds.has(dup.id) && !prevSnapshots.has(dup.id)) {
+            prevSnapshots.set(dup.id, { ...dup });
+          }
+          const wasQueued = isQueuedForShopping(dup);
+          const merged = buildMergedInventoryItem(dup, {
+            qty: Math.max(1, Number(entry.qty || 1)),
+            expiry: entry.expiry
+          });
+          if (wasQueued && !isQueuedForShopping(merged)) autoCheckedOff++;
+          upsertItem(merged);
+          mergedCount++;
+        } else {
+          const newId = "shelf-" + Date.now() + "-" + idx;
+          createdIds.add(newId);
+          upsertItem({
+            id: newId,
+            name: cleanName,
+            zone: entry.zone,
+            category: entry.category,
+            mode: "count",
+            qty: Math.max(1, Number(entry.qty || 1)),
+            unit: "pcs",
+            par: 1,
+            status: "Full",
+            expiry: entry.expiry,
+            unopenedExpiry: entry.expiry,
+            opened: Boolean(entry.opened),
+            openedAt: entry.opened ? todayISO() : "",
+            staple: false,
+            hideFromShopping: false,
+            createdAt: nowIso,
+            updatedAt: nowIso
+          });
+          addedCount++;
+        }
+      });
+
+      const removedManual = checkoffManualShopForNames(processedNames);
+      const totalCheckedOff = autoCheckedOff + removedManual.length;
+
+      closeVisionModal();
+
+      const parts = [];
+      if (mergedCount) parts.push(`${mergedCount} merged`);
+      if (addedCount) parts.push(`${addedCount} added`);
+      if (totalCheckedOff) parts.push(`✓ ${totalCheckedOff} checked off Shopping List`);
+      showToast(`Shelf scan: ${parts.join(" • ")}`, () => {
+        createdIds.forEach(id => deleteItemSilent(id));
+        prevSnapshots.forEach(snap => upsertItem(snap));
+        removedManual.forEach(entry => saveManualShopItem(entry));
+        renderAll();
+      });
+    }
+
+    async function readBestByDateFromBase64(base64) {
+      const today = todayISO();
+      const prompt = `Read the printed expiration / "Best By" / "Use By" / "Sell By" / "EXP" / "BB" date stamp from this food package photo. Today's date is ${today}.
+Handle dot-matrix stamps, abbreviated months (e.g., "DEC 18 26", "18DEC2026", "BB 01/27"), and if only month+year is printed, use the last day of that month.
+Also identify the product name, storage zone, and category if visible on the package.
+Return ONLY valid JSON:
+{
+  "foundDate": true,
+  "expiryDate": "YYYY-MM-DD or empty string if none visible",
+  "dateType": "Best By" | "Use By" | "Sell By" | "Expires" | "Unknown",
+  "rawText": "exact printed stamp text",
+  "productName": "product name if visible or empty string",
+  "zone": "Fridge" | "Freezer" | "Pantry",
+  "category": "Meat & Poultry" | "Dairy & Eggs" | "Produce" | "Sauces & Spices" | "Grains & Dry" | "Beverages" | "Frozen Meals" | "Other"
+}`;
+      return await callGeminiJson([
+        { text: prompt },
+        { inlineData: { mimeType: "image/jpeg", data: base64 } }
+      ], GEMINI_VISION_MODELS);
+    }
+
+    function findExistingItemForLabel(name) {
+      const norm = normalizeFoodName(name);
+      if (!norm) return null;
+      return (
+        inventoryItems.find(x => normalizeFoodName(x.name) === norm) ||
+        inventoryItems.find(x => namesMatchShoppingEntry(name, x.name)) ||
+        null
+      );
+    }
+
+    function refreshLabelMatchOption() {
+      const name = (document.getElementById("label-result-name")?.value || "").trim();
+      const matchBox = document.getElementById("label-match-box");
+      const matchText = document.getElementById("label-match-text");
+      if (!matchBox || !matchText) return;
+
+      const matched = name.length >= 2 ? findExistingItemForLabel(name) : null;
+      matchedLabelItemId = matched ? matched.id : null;
+      if (matched) {
+        matchText.textContent = `Found "${matched.name}" in ${matched.zone} (currently exp. ${formatShortDate(matched.expiry)})`;
+        matchBox.classList.remove("hidden");
+        matchBox.classList.add("flex");
+      } else {
+        matchBox.classList.add("hidden");
+        matchBox.classList.remove("flex");
+      }
+    }
+
+    async function handleLabelImageFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const { dataUrl, base64 } = await compressImageToJpegBase64(file, 1400);
+        const prevWrap = document.getElementById("label-preview-wrap");
+        const prevImg = document.getElementById("label-preview-img");
+        const prevStatus = document.getElementById("label-photo-status");
+        if (prevImg) prevImg.src = dataUrl;
+        prevWrap?.classList.remove("hidden");
+        prevWrap?.classList.add("flex");
+
+        const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
+        if (!apiKey) {
+          if (prevStatus) prevStatus.textContent = "Add a free Gemini API key in Setup to read labels.";
+          showToast("Add a free Gemini API key in Setup to read Best By labels");
+          return;
+        }
+
+        if (prevStatus) prevStatus.textContent = "Reading printed Best By date with Gemini Vision...";
+        setVisionLoading(true, "Reading Best By label with Gemini Vision...");
+        document.getElementById("label-result-card")?.classList.add("hidden");
+
+        const parsed = await readBestByDateFromBase64(base64);
+        lastLabelScanResult = parsed;
+
+        const iso = isValidIsoDate(parsed?.expiryDate) ? parsed.expiryDate : "";
+        const rawText = String(parsed?.rawText || "").trim();
+        const dateType = String(parsed?.dateType || "Best By");
+        const prodName = String(parsed?.productName || "").trim();
+
+        if (!iso) {
+          if (prevStatus) prevStatus.textContent = "Couldn't read a clear date stamp — try a closer, well-lit photo.";
+          showToast("No readable date found on that label");
+          return;
+        }
+
+        const d = daysUntil(iso);
+        document.getElementById("label-type-badge").textContent = `${dateType} Detected`;
+        document.getElementById("label-raw-text").textContent = rawText ? `Stamp: "${rawText}"` : `Date: ${iso}`;
+        document.getElementById("label-days-pill").textContent = d < 0 ? `Expired ${Math.abs(d)}d ago` : d === 0 ? "Expires Today" : `${d}d left`;
+        document.getElementById("label-result-date").value = iso;
+        document.getElementById("label-result-name").value = prodName;
+        document.getElementById("label-result-card")?.classList.remove("hidden");
+
+        if (prevStatus) prevStatus.textContent = `Read ${dateType}: ${formatShortDate(iso)}${rawText ? ` (${rawText})` : ""}`;
+        refreshLabelMatchOption();
+        showToast(`Read ${dateType}: ${formatShortDate(iso)}!`);
+      } catch (err) {
+        console.error("Best By label scan failed:", err);
+        const prevStatus = document.getElementById("label-photo-status");
+        if (prevStatus) prevStatus.textContent = "Label read failed — check API key or try a clearer photo.";
+        showToast("Label reader error: " + (err.message || "Check Gemini API key"));
+      } finally {
+        setVisionLoading(false);
+      }
+    }
+
+    function applyLabelToMatchedItem() {
+      if (!matchedLabelItemId) return;
+      const item = inventoryItems.find(x => x.id === matchedLabelItemId);
+      const nextDate = document.getElementById("label-result-date")?.value;
+      if (!item || !isValidIsoDate(nextDate)) return;
+
+      const prev = { ...item };
+      upsertItem({
+        ...item,
+        expiry: nextDate,
+        unopenedExpiry: item.opened ? (item.unopenedExpiry || nextDate) : nextDate
+      });
+      closeVisionModal();
+      showToast(`Updated ${item.name} expiration → ${formatShortDate(nextDate)}`, () => upsertItem(prev));
+    }
+
+    function openAddModalFromLabelResult() {
+      const dateVal = document.getElementById("label-result-date")?.value || "";
+      const nameVal = (document.getElementById("label-result-name")?.value || "").trim();
+      const zoneVal = VALID_ZONES.includes(lastLabelScanResult?.zone) ? lastLabelScanResult.zone : inferZoneCategoryFromTags([], nameVal).zone;
+      const catVal = VALID_CATEGORIES.includes(lastLabelScanResult?.category) ? lastLabelScanResult.category : inferZoneCategoryFromTags([], nameVal).category;
+      const rawText = String(lastLabelScanResult?.rawText || "").trim();
+
+      closeVisionModal();
+      openAddModal({ name: nameVal, zone: zoneVal, category: catVal });
+      if (isValidIsoDate(dateVal)) {
+        document.getElementById("f-expiry").value = dateVal;
+        modalUnopenedExpiry = dateVal;
+        showExpirySuggestion(Math.max(0, daysUntil(dateVal)), zoneVal, rawText ? `Label: "${rawText}"` : "Scanned Best By label");
+      }
+      updateAddModalMergeHint();
+    }
+
+    async function handleModalBestByPhoto(event) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
+      if (!apiKey) {
+        showToast("Add a free Gemini API key in Setup to scan Best By labels");
+        openSetupModal();
+        return;
+      }
+
+      const labelSpan = document.getElementById("modal-bestby-label");
+      if (labelSpan) labelSpan.textContent = "⏳ Reading...";
+
+      try {
+        const { base64 } = await compressImageToJpegBase64(file, 1400);
+        const parsed = await readBestByDateFromBase64(base64);
+        const iso = isValidIsoDate(parsed?.expiryDate) ? parsed.expiryDate : "";
+        const rawText = String(parsed?.rawText || "").trim();
+        const dateType = String(parsed?.dateType || "Best By");
+
+        if (!iso) {
+          showToast("No readable Best By date found — try a closer photo");
+          return;
+        }
+
+        document.getElementById("f-expiry").value = iso;
+        modalUnopenedExpiry = iso;
+
+        const nameInput = document.getElementById("f-name");
+        if (nameInput && !nameInput.value.trim() && parsed?.productName) {
+          nameInput.value = String(parsed.productName).trim();
+          if (VALID_ZONES.includes(parsed.zone)) document.getElementById("f-zone").value = parsed.zone;
+          if (VALID_CATEGORIES.includes(parsed.category)) document.getElementById("f-category").value = parsed.category;
+        }
+
+        const zone = document.getElementById("f-zone").value;
+        showExpirySuggestion(
+          Math.max(0, daysUntil(iso)),
+          zone,
+          `${dateType}${rawText ? ` "${rawText}"` : ""}`
+        );
+        updateAddModalMergeHint();
+        showToast(`Read ${dateType}: ${formatShortDate(iso)}!`);
+      } catch (err) {
+        console.error("Inline Best By scan failed:", err);
+        showToast("Best By scan failed — check Gemini API key");
+      } finally {
+        if (labelSpan) labelSpan.textContent = "📷 Best By";
+      }
+    }
+
+    // =========================================================
     // 11. MODALS & FORMS
     // =========================================================
     function toggleQuantityFields() {
@@ -3515,6 +4249,21 @@ ${rawText}`;
       removeReceiptParsedItem,
       toggleAllReceiptItems,
       importSelectedReceiptItems,
+      openVisionModal,
+      closeVisionModal,
+      setVisionMode,
+      setVisionZoneHint,
+      handleShelfImageFile,
+      updateShelfItemField,
+      adjustShelfItemQty,
+      removeShelfParsedItem,
+      toggleAllShelfItems,
+      importSelectedShelfItems,
+      handleLabelImageFile,
+      refreshLabelMatchOption,
+      applyLabelToMatchedItem,
+      openAddModalFromLabelResult,
+      handleModalBestByPhoto,
       openAddModal,
       openEditModal,
       closeAddModal,
