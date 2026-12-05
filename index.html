@@ -95,6 +95,15 @@
     .btn-tactile:active {
       transform: scale(0.95);
     }
+    .kpi-card {
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+    .kpi-card:active {
+      transform: scale(0.97);
+    }
     @keyframes scanLaser {
       0%, 100% { top: 14%; opacity: 0.45; }
       50% { top: 82%; opacity: 1; }
@@ -134,7 +143,7 @@
             </svg>
           </div>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">PantryPulse</h1>
               <button type="button" id="sync-badge" onclick="openSetupModal()" class="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-white/10 cursor-pointer" title="Open Sync & Account Setup">
                 <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -145,14 +154,25 @@
           </div>
         </div>
 
-        <!-- Center View Mode Switcher -->
-        <div class="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-white/5 border border-slate-300/60 dark:border-white/10">
-          <button id="btn-mode-dashboard" onclick="setViewMode('dashboard')" class="btn-tactile px-3 py-1.5 rounded-lg text-xs font-bold transition-all">Dashboard</button>
-          <button id="btn-mode-widget" onclick="setViewMode('widget')" class="btn-tactile px-3 py-1.5 rounded-lg text-xs font-bold transition-all">Wall Widget</button>
-        </div>
-
-        <!-- Right Action Controls -->
+        <!-- Right Action Controls (Profile Switcher + Actions; Wall Widget Slider Removed) -->
         <div class="flex items-center gap-2 flex-wrap">
+          <!-- Profile Switcher Pill -->
+          <div class="relative">
+            <button type="button" id="btn-profile-switcher" onclick="toggleProfileMenu()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 text-xs font-bold border border-slate-300/60 dark:border-white/10" title="Switch or Add Profile">
+              <span id="active-profile-emoji">👤</span>
+              <span id="active-profile-name" class="max-w-[90px] truncate">Main Kitchen</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-56 glass-card rounded-2xl p-2 z-50 shadow-2xl space-y-1">
+              <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Profiles</div>
+              <div id="profile-dropdown-list" class="space-y-1"></div>
+              <div class="border-t border-slate-300/40 dark:border-white/10 my-1"></div>
+              <button type="button" onclick="closeProfileMenu(); openProfileModal();" class="w-full btn-tactile flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10">
+                <span>➕</span> Add / Manage Profiles
+              </button>
+            </div>
+          </div>
+
           <button id="btn-google-signin" onclick="signInWithGoogle()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-bold border border-slate-300/70 dark:border-white/15 shadow-sm">
             <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10.1 0 12s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
             Sign In
@@ -197,34 +217,49 @@
     <!-- ==================== DASHBOARD VIEW ==================== -->
     <section id="dashboard-view" class="space-y-5">
 
-      <!-- KPI Summary Strip -->
+      <!-- Clickable KPI Summary Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Stocked</p>
+        <div role="button" tabindex="0" id="kpi-card-all" onclick="setActiveTab('all')" onkeydown="if(event.key==='Enter'||event.key===' ')setActiveTab('all')" class="kpi-card glass-card rounded-2xl p-4 cursor-pointer text-left select-none">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Stocked</p>
+            <span class="text-[10px] font-bold text-slate-400">View &rarr;</span>
+          </div>
           <div class="mt-1 flex items-baseline justify-between">
             <span id="kpi-total" class="text-2xl sm:text-3xl font-extrabold font-mono">0</span>
             <span class="text-xs font-bold text-emerald-500">Items</span>
           </div>
         </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Expiring (&le; 3d)</p>
+
+        <div role="button" tabindex="0" id="kpi-card-expiring" onclick="setActiveTab('expiring')" onkeydown="if(event.key==='Enter'||event.key===' ')setActiveTab('expiring')" class="kpi-card glass-card rounded-2xl p-4 cursor-pointer text-left select-none">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Expiring (&le; 3d)</p>
+            <span class="text-[10px] font-bold text-amber-500/80">View &rarr;</span>
+          </div>
           <div class="mt-1 flex items-baseline justify-between">
             <span id="kpi-expiring" class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-500">0</span>
             <span class="text-xs font-bold text-amber-500">Use First</span>
           </div>
         </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Low / Out</p>
+
+        <div role="button" tabindex="0" id="kpi-card-low" onclick="setActiveTab('low')" onkeydown="if(event.key==='Enter'||event.key===' ')setActiveTab('low')" class="kpi-card glass-card rounded-2xl p-4 cursor-pointer text-left select-none">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Low / Out</p>
+            <span class="text-[10px] font-bold text-rose-500/80">View &rarr;</span>
+          </div>
           <div class="mt-1 flex items-baseline justify-between">
             <span id="kpi-low" class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-500">0</span>
             <span class="text-xs font-bold text-rose-500">Restock</span>
           </div>
         </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Shopping List</p>
+
+        <div role="button" tabindex="0" id="kpi-card-shopping" onclick="setActiveTab('shopping')" onkeydown="if(event.key==='Enter'||event.key===' ')setActiveTab('shopping')" class="kpi-card glass-card rounded-2xl p-4 cursor-pointer text-left select-none">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Shopping List</p>
+            <button type="button" onclick="event.stopPropagation(); copyCookList();" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Copy Fridge</button>
+          </div>
           <div class="mt-1 flex items-baseline justify-between">
             <span id="kpi-shopping" class="text-2xl sm:text-3xl font-extrabold font-mono text-indigo-400">0</span>
-            <button onclick="copyCookList()" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Copy Fridge</button>
+            <span class="text-xs font-bold text-indigo-400">View &rarr;</span>
           </div>
         </div>
       </div>
@@ -237,6 +272,7 @@
           <button onclick="setActiveTab('Freezer')" data-tab="Freezer" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🧊 Freezer</button>
           <button onclick="setActiveTab('Pantry')" data-tab="Pantry" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🥫 Pantry</button>
           <button onclick="setActiveTab('expiring')" data-tab="expiring" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">⏰ Expiring</button>
+          <button onclick="setActiveTab('low')" data-tab="low" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">⚠️ Low / Out</button>
           <button onclick="setActiveTab('shopping')" data-tab="shopping" class="tab-btn btn-tactile px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">🛒 Shopping <span id="tab-shop-count" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-500">0</span></button>
         </div>
         <div class="relative w-full md:w-72">
@@ -259,7 +295,7 @@
 
     </section>
 
-    <!-- ==================== COZYLA WALL WIDGET VIEW ==================== -->
+    <!-- ==================== COZYLA WALL WIDGET VIEW (?view=widget) ==================== -->
     <section id="widget-view" class="hidden space-y-4">
       <!-- Live Clock & Status Header -->
       <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
@@ -309,7 +345,7 @@
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="add-modal-title" class="text-lg font-extrabold">Add Kitchen Item</h3>
-        <button onclick="closeAddModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400">&times;</button>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
       </div>
 
       <!-- Barcode Lookup Row -->
@@ -327,15 +363,21 @@
 
       <form id="item-form" onsubmit="saveItemForm(event)" class="space-y-3.5">
         <input type="hidden" id="f-id" />
-        <div>
-          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Item Name</label>
-          <input id="f-name" type="text" required placeholder="e.g., Boneless Chicken Thighs" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm" />
+
+        <!-- Item Name with Auto-Search & Expiration Suggestions -->
+        <div class="relative">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Item Name</label>
+            <span id="smart-search-status" class="text-[10px] font-bold text-emerald-500 hidden">✨ Auto-searching...</span>
+          </div>
+          <input id="f-name" type="text" required autocomplete="off" oninput="handleItemNameInput()" onfocus="handleItemNameInput()" placeholder="Type any food (e.g., Chicken Thighs, Milk, Eggs)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+          <div id="item-suggestions" class="hidden absolute left-0 right-0 mt-1.5 z-50 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-white/15 shadow-2xl max-h-52 overflow-y-auto divide-y divide-slate-200/60 dark:divide-white/5"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Storage Zone</label>
-            <select id="f-zone" onchange="applyAutoExpiration()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/70 dark:border-white/10 text-sm">
+            <select id="f-zone" onchange="applyAutoExpiration(true)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/70 dark:border-white/10 text-sm">
               <option value="Fridge">Fridge</option>
               <option value="Freezer">Freezer</option>
               <option value="Pantry">Pantry</option>
@@ -343,7 +385,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Category</label>
-            <select id="f-category" onchange="applyAutoExpiration()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/70 dark:border-white/10 text-sm">
+            <select id="f-category" onchange="applyAutoExpiration(true)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/70 dark:border-white/10 text-sm">
               <option value="Meat & Poultry">Meat &amp; Poultry</option>
               <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
               <option value="Produce">Produce</option>
@@ -370,15 +412,21 @@
           </div>
         </div>
 
-        <!-- Exact Count Fields -->
+        <!-- Live Suggested Expiration Banner -->
+        <div id="expiry-suggestion-pill" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+          <span id="expiry-suggestion-text" class="text-emerald-700 dark:text-emerald-300 font-semibold">✨ Suggested shelf life</span>
+          <button type="button" onclick="applySuggestedExpiry()" class="btn-tactile px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold shrink-0">Apply</button>
+        </div>
+
+        <!-- Exact Count Fields (Unit is Non-Editable / Locked) -->
         <div id="count-fields" class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Qty</label>
             <input id="f-qty" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Unit</label>
-            <input id="f-unit" type="text" placeholder="pcs / lbs" value="pcs" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm" />
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Unit 🔒</label>
+            <input id="f-unit" type="text" value="pcs" readonly tabindex="-1" aria-readonly="true" title="Units are locked and non-editable" class="w-full px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-white/[0.03] border border-slate-300/50 dark:border-white/5 text-sm text-slate-500 dark:text-slate-400 cursor-not-allowed select-none focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Par Level</label>
@@ -410,12 +458,48 @@
     </div>
   </div>
 
+  <!-- ==================== PROFILE MANAGEMENT MODAL ==================== -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Manage Profiles</h3>
+        <button onclick="closeProfileModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Each profile has its own separate inventory and shopping list, synced across devices.</p>
+
+      <!-- Existing Profiles List -->
+      <div id="profile-modal-list" class="space-y-2"></div>
+
+      <!-- Create New Profile Form -->
+      <form onsubmit="createProfileForm(event)" class="pt-3 border-t border-slate-300/40 dark:border-white/10 space-y-3">
+        <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Add New Profile</div>
+        <div class="flex gap-2">
+          <select id="new-profile-emoji" class="w-16 px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/70 dark:border-white/10 text-base text-center">
+            <option value="👤">👤</option>
+            <option value="🏠">🏠</option>
+            <option value="🍳">🍳</option>
+            <option value="💪">💪</option>
+            <option value="🐾">🐾</option>
+            <option value="🧊">🧊</option>
+            <option value="🌿">🌿</option>
+            <option value="⭐">⭐</option>
+          </select>
+          <input id="new-profile-name" type="text" required maxlength="28" placeholder="Profile name (e.g., Meal Prep, Guest)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeProfileModal()" class="btn-tactile px-4 py-2 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold">Close</button>
+          <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Create Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== BULK PASTE MODAL ==================== -->
   <div id="bulk-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold">Bulk Paste Importer</h3>
-        <button onclick="closeBulkModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400">&times;</button>
+        <button onclick="closeBulkModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Paste one item per line (e.g., <span class="font-mono">12 Eggs</span>, <span class="font-mono">Chicken Thighs</span>, <span class="font-mono">Buffalo Sauce</span>). Zones &amp; expiration dates auto-assign.</p>
       <textarea id="bulk-textarea" rows="5" oninput="updateBulkPreview()" placeholder="12 Eggs&#10;3 lbs Chicken Thighs&#10;Frank's RedHot Sauce&#10;Frozen Edamame" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
@@ -476,20 +560,21 @@
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold">Account &amp; Sync Setup</h3>
-        <button onclick="closeSetupModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400">&times;</button>
+        <button onclick="closeSetupModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
       </div>
 
       <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs space-y-2">
         <div class="font-bold">Connection Status: <span id="modal-sync-status" class="text-emerald-500">Checking...</span></div>
         <div id="modal-sync-detail" class="text-slate-500 dark:text-slate-400">Project: pantry-pulse-bd027</div>
-        <div class="flex items-center gap-2 pt-1">
+        <div class="flex items-center gap-2 pt-1 flex-wrap">
           <button id="modal-btn-signin" onclick="signInWithGoogle()" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Sign in with Google</button>
           <button id="modal-btn-signout" onclick="signOutGoogle()" class="hidden btn-tactile px-3.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-500 text-xs font-bold">Sign Out</button>
+          <button onclick="closeSetupModal(); openProfileModal();" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Manage Profiles</button>
         </div>
       </div>
 
       <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Cozyla Wall Widget URL</label>
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Cozyla Wall Widget URL (Active Profile)</label>
         <div class="flex gap-2">
           <input id="cozyla-url-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs font-mono" />
           <button onclick="copyTextField('cozyla-url-input', 'Cozyla URL copied!')" class="btn-tactile px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Copy</button>
@@ -497,15 +582,20 @@
       </div>
 
       <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Firestore Security Rules (Locked to Your Email)</label>
-        <textarea id="firestore-rules-box" rows="8" readonly class="w-full p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono">rules_version = '2';
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Firestore Security Rules (Supports Multiple Profiles)</label>
+        <textarea id="firestore-rules-box" rows="10" readonly class="w-full p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /pantry_items/{docId} {
-      allow read, write: if request.auth != null && request.auth.token.email == "shariyfmitchell94@gmail.com";
+    function isAllowed() {
+      return request.auth != null && request.auth.token.email in [
+        "shariyfmitchell94@gmail.com"
+      ];
     }
-    match /shopping_items/{docId} {
-      allow read, write: if request.auth != null && request.auth.token.email == "shariyfmitchell94@gmail.com";
+    match /pantry_items/{docId} { allow read, write: if isAllowed(); }
+    match /shopping_items/{docId} { allow read, write: if isAllowed(); }
+    match /pantry_profiles/{profileId} {
+      allow read, write: if isAllowed();
+      match /{subcol}/{docId} { allow read, write: if isAllowed(); }
     }
   }
 }</textarea>
@@ -536,7 +626,7 @@ service cloud.firestore {
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================
-    // 1. USER FIREBASE CONFIG & OWNER LOCK
+    // 1. USER FIREBASE CONFIG & AUTHORIZED EMAILS
     // =========================================================
     const USER_FIREBASE_CONFIG = {
       apiKey: "AIzaSyA4Th4gbJDOIc7g2lGwKbkhRSZ6KuS5-Gw",
@@ -546,24 +636,34 @@ service cloud.firestore {
       messagingSenderId: "604144698431",
       appId: "1:604144698431:web:8712aef7282dee2e76648a"
     };
-    const ALLOWED_EMAIL = "shariyfmitchell94@gmail.com";
+    const ALLOWED_EMAILS = [
+      "shariyfmitchell94@gmail.com"
+    ];
 
     // =========================================================
-    // 2. STATE & CONSTANTS
+    // 2. STATE, PROFILES & SMART FOOD DATABASE
     // =========================================================
-    const STORAGE_KEY_ITEMS = "pantrypulse_items_v2";
-    const STORAGE_KEY_SHOP = "pantrypulse_shop_v2";
+    const STORAGE_KEY_PROFILES = "pantrypulse_profiles_v1";
+    const STORAGE_KEY_ACTIVE_PROFILE = "pantrypulse_active_profile_v1";
     const STORAGE_KEY_THEME = "pantrypulse_theme";
+    const DEFAULT_PROFILE_ID = "default";
 
     let auth = null;
     let db = null;
+    let currentUser = null;
     let unsubItems = null;
     let unsubShop = null;
+    let unsubProfiles = null;
     let cloudActive = false;
     let activeTab = "all";
     let currentView = "dashboard";
     let isKioskWidget = false;
     let deferredPwaPrompt = null;
+
+    let profiles = [
+      { id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" }
+    ];
+    let activeProfileId = DEFAULT_PROFILE_ID;
 
     let inventoryItems = [];
     let manualShoppingItems = [];
@@ -572,6 +672,10 @@ service cloud.firestore {
     let scannerCameras = [];
     let currentCameraIdx = 0;
     let torchOn = false;
+
+    let currentSuggestedDays = null;
+    let currentSuggestedFood = null;
+    let searchDebounceTimer = null;
 
     const CATEGORY_EMOJIS = {
       "Meat & Poultry": "🍗",
@@ -585,10 +689,68 @@ service cloud.firestore {
     };
 
     const SHELF_LIFE_DAYS = {
-      Fridge: { "Meat & Poultry": 3, "Dairy & Eggs": 14, "Produce": 6, "Sauces & Spices": 90, "Grains & Dry": 14, "Beverages": 14, "Frozen Meals": 3, "Other": 10 },
+      Fridge:  { "Meat & Poultry": 3, "Dairy & Eggs": 14, "Produce": 6, "Sauces & Spices": 90, "Grains & Dry": 14, "Beverages": 14, "Frozen Meals": 3, "Other": 10 },
       Freezer: { "Meat & Poultry": 180, "Dairy & Eggs": 60, "Produce": 120, "Sauces & Spices": 180, "Grains & Dry": 180, "Beverages": 90, "Frozen Meals": 150, "Other": 120 },
-      Pantry: { "Meat & Poultry": 180, "Dairy & Eggs": 30, "Produce": 7, "Sauces & Spices": 240, "Grains & Dry": 365, "Beverages": 180, "Frozen Meals": 90, "Other": 180 }
+      Pantry:  { "Meat & Poultry": 180, "Dairy & Eggs": 30, "Produce": 7, "Sauces & Spices": 240, "Grains & Dry": 365, "Beverages": 180, "Frozen Meals": 90, "Other": 180 }
     };
+
+    // Built-in Smart Food Catalog with zone-aware expiration suggestions
+    const SMART_FOOD_DB = [
+      { name: "Boneless Chicken Thighs", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 2, Freezer: 270, Pantry: 2 } },
+      { name: "Chicken Breast", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 2, Freezer: 270, Pantry: 2 } },
+      { name: "Ground Beef", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 2, Freezer: 120, Pantry: 2 } },
+      { name: "Beef Chuck Roast", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 4, Freezer: 300, Pantry: 4 } },
+      { name: "Steak", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 4, Freezer: 270, Pantry: 4 } },
+      { name: "Beef Brats", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 5, Freezer: 60, Pantry: 5 } },
+      { name: "Bacon", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 7, Freezer: 30, Pantry: 7 } },
+      { name: "Salmon Fillets", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 2, Freezer: 90, Pantry: 2 } },
+      { name: "Deli Turkey", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 5, Freezer: 60, Pantry: 5 } },
+      { name: "Large Eggs", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 28, Freezer: 180, Pantry: 7 } },
+      { name: "Milk", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 7, Freezer: 90, Pantry: 1 } },
+      { name: "Almond Milk", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 10, Freezer: 60, Pantry: 180 } },
+      { name: "Greek Yogurt", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 14, Freezer: 60, Pantry: 1 } },
+      { name: "Shredded Cheese", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 21, Freezer: 180, Pantry: 2 } },
+      { name: "Cheddar Cheese Block", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 30, Freezer: 180, Pantry: 3 } },
+      { name: "Butter", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 60, Freezer: 270, Pantry: 7 } },
+      { name: "Heavy Cream", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 10, Freezer: 60, Pantry: 1 } },
+      { name: "Cream Cheese", zone: "Fridge", category: "Dairy & Eggs", days: { Fridge: 14, Freezer: 60, Pantry: 1 } },
+      { name: "Fresh Broccoli Crowns", zone: "Fridge", category: "Produce", days: { Fridge: 5, Freezer: 240, Pantry: 2 } },
+      { name: "Baby Spinach", zone: "Fridge", category: "Produce", days: { Fridge: 5, Freezer: 240, Pantry: 2 } },
+      { name: "Romaine Lettuce", zone: "Fridge", category: "Produce", days: { Fridge: 7, Freezer: 30, Pantry: 2 } },
+      { name: "Avocados", zone: "Pantry", category: "Produce", days: { Fridge: 5, Freezer: 90, Pantry: 4 } },
+      { name: "Bananas", zone: "Pantry", category: "Produce", days: { Fridge: 5, Freezer: 90, Pantry: 4 } },
+      { name: "Apples", zone: "Fridge", category: "Produce", days: { Fridge: 28, Freezer: 180, Pantry: 7 } },
+      { name: "Strawberries", zone: "Fridge", category: "Produce", days: { Fridge: 4, Freezer: 240, Pantry: 1 } },
+      { name: "Blueberries", zone: "Fridge", category: "Produce", days: { Fridge: 7, Freezer: 240, Pantry: 2 } },
+      { name: "Bell Peppers", zone: "Fridge", category: "Produce", days: { Fridge: 10, Freezer: 180, Pantry: 3 } },
+      { name: "Yellow Onions", zone: "Pantry", category: "Produce", days: { Fridge: 30, Freezer: 180, Pantry: 30 } },
+      { name: "Garlic Bulbs", zone: "Pantry", category: "Produce", days: { Fridge: 21, Freezer: 180, Pantry: 45 } },
+      { name: "Potatoes", zone: "Pantry", category: "Produce", days: { Fridge: 21, Freezer: 180, Pantry: 28 } },
+      { name: "Carrots", zone: "Fridge", category: "Produce", days: { Fridge: 21, Freezer: 240, Pantry: 4 } },
+      { name: "Lemons", zone: "Fridge", category: "Produce", days: { Fridge: 21, Freezer: 120, Pantry: 7 } },
+      { name: "Tomatoes", zone: "Pantry", category: "Produce", days: { Fridge: 7, Freezer: 180, Pantry: 5 } },
+      { name: "Frozen Edamame", zone: "Freezer", category: "Produce", days: { Fridge: 4, Freezer: 240, Pantry: 1 } },
+      { name: "Frozen Mixed Vegetables", zone: "Freezer", category: "Produce", days: { Fridge: 4, Freezer: 240, Pantry: 1 } },
+      { name: "Spicy Buffalo Sauce", zone: "Fridge", category: "Sauces & Spices", days: { Fridge: 180, Freezer: 365, Pantry: 180 } },
+      { name: "Frank's RedHot Sauce", zone: "Fridge", category: "Sauces & Spices", days: { Fridge: 180, Freezer: 365, Pantry: 180 } },
+      { name: "BBQ Sauce", zone: "Fridge", category: "Sauces & Spices", days: { Fridge: 120, Freezer: 365, Pantry: 270 } },
+      { name: "Ketchup", zone: "Fridge", category: "Sauces & Spices", days: { Fridge: 180, Freezer: 365, Pantry: 270 } },
+      { name: "Ranch Dressing", zone: "Fridge", category: "Sauces & Spices", days: { Fridge: 60, Freezer: 90, Pantry: 180 } },
+      { name: "Mayonnaise", zone: "Fridge", category: "Sauces & Spices", days: { Fridge: 60, Freezer: 90, Pantry: 180 } },
+      { name: "Soy Sauce", zone: "Pantry", category: "Sauces & Spices", days: { Fridge: 365, Freezer: 365, Pantry: 365 } },
+      { name: "Olive Oil", zone: "Pantry", category: "Sauces & Spices", days: { Fridge: 365, Freezer: 365, Pantry: 365 } },
+      { name: "Japanese Curry Blocks", zone: "Pantry", category: "Sauces & Spices", days: { Fridge: 180, Freezer: 365, Pantry: 365 } },
+      { name: "Greek Yellow Rice", zone: "Pantry", category: "Grains & Dry", days: { Fridge: 5, Freezer: 180, Pantry: 365 } },
+      { name: "Jasmine Rice", zone: "Pantry", category: "Grains & Dry", days: { Fridge: 5, Freezer: 180, Pantry: 730 } },
+      { name: "Pasta", zone: "Pantry", category: "Grains & Dry", days: { Fridge: 5, Freezer: 180, Pantry: 540 } },
+      { name: "Bread", zone: "Pantry", category: "Grains & Dry", days: { Fridge: 10, Freezer: 90, Pantry: 5 } },
+      { name: "Tortillas", zone: "Pantry", category: "Grains & Dry", days: { Fridge: 21, Freezer: 180, Pantry: 10 } },
+      { name: "Oats", zone: "Pantry", category: "Grains & Dry", days: { Fridge: 365, Freezer: 365, Pantry: 365 } },
+      { name: "Chicken Broth", zone: "Pantry", category: "Other", days: { Fridge: 5, Freezer: 120, Pantry: 365 } },
+      { name: "Orange Juice", zone: "Fridge", category: "Beverages", days: { Fridge: 10, Freezer: 180, Pantry: 90 } },
+      { name: "Sparkling Water", zone: "Fridge", category: "Beverages", days: { Fridge: 180, Freezer: 90, Pantry: 270 } },
+      { name: "Protein Shakes", zone: "Fridge", category: "Beverages", days: { Fridge: 180, Freezer: 90, Pantry: 270 } }
+    ];
 
     function addDaysISO(days) {
       const d = new Date();
@@ -596,19 +758,218 @@ service cloud.firestore {
       return d.toISOString().split("T")[0];
     }
 
+    function formatShortDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
     function getStarterItems() {
       return [
         { id: "seed-1", name: "Boneless Chicken Thighs", zone: "Fridge", category: "Meat & Poultry", mode: "count", qty: 4, unit: "pcs", par: 2, status: "Full", expiry: addDaysISO(2), staple: true },
-        { id: "seed-2", name: "Large Eggs", zone: "Fridge", category: "Dairy & Eggs", mode: "count", qty: 12, unit: "eggs", par: 6, status: "Full", expiry: addDaysISO(18), staple: true },
-        { id: "seed-3", name: "Spicy Buffalo Sauce", zone: "Fridge", category: "Sauces & Spices", mode: "status", qty: 1, unit: "bottle", par: 1, status: "Low", expiry: addDaysISO(75), staple: true },
-        { id: "seed-4", name: "Frozen Edamame", zone: "Freezer", category: "Produce", mode: "count", qty: 3, unit: "bags", par: 1, status: "Full", expiry: addDaysISO(120), staple: false },
-        { id: "seed-5", name: "Greek Yellow Rice", zone: "Pantry", category: "Grains & Dry", mode: "count", qty: 2, unit: "boxes", par: 2, status: "Full", expiry: addDaysISO(240), staple: true },
-        { id: "seed-6", name: "Fresh Broccoli Crowns", zone: "Fridge", category: "Produce", mode: "count", qty: 2, unit: "heads", par: 1, status: "Full", expiry: addDaysISO(3), staple: false }
+        { id: "seed-2", name: "Large Eggs", zone: "Fridge", category: "Dairy & Eggs", mode: "count", qty: 12, unit: "pcs", par: 6, status: "Full", expiry: addDaysISO(18), staple: true },
+        { id: "seed-3", name: "Spicy Buffalo Sauce", zone: "Fridge", category: "Sauces & Spices", mode: "status", qty: 1, unit: "pcs", par: 1, status: "Low", expiry: addDaysISO(75), staple: true },
+        { id: "seed-4", name: "Frozen Edamame", zone: "Freezer", category: "Produce", mode: "count", qty: 3, unit: "pcs", par: 1, status: "Full", expiry: addDaysISO(120), staple: false },
+        { id: "seed-5", name: "Greek Yellow Rice", zone: "Pantry", category: "Grains & Dry", mode: "count", qty: 2, unit: "pcs", par: 2, status: "Full", expiry: addDaysISO(240), staple: true },
+        { id: "seed-6", name: "Fresh Broccoli Crowns", zone: "Fridge", category: "Produce", mode: "count", qty: 2, unit: "pcs", par: 1, status: "Full", expiry: addDaysISO(3), staple: false }
       ];
     }
 
     // =========================================================
-    // 3. HELPERS (Toast, Theme, ViewMode, Dates, PWA)
+    // 3. PROFILE STORAGE & COLLECTION ROUTING
+    // =========================================================
+    function getItemsStorageKey(pid = activeProfileId) {
+      return pid === DEFAULT_PROFILE_ID ? "pantrypulse_items_v2" : `pantrypulse_items_v2_${pid}`;
+    }
+
+    function getShopStorageKey(pid = activeProfileId) {
+      return pid === DEFAULT_PROFILE_ID ? "pantrypulse_shop_v2" : `pantrypulse_shop_v2_${pid}`;
+    }
+
+    function getItemsCollectionRef(pid = activeProfileId) {
+      if (!db) return null;
+      return pid === DEFAULT_PROFILE_ID
+        ? collection(db, "pantry_items")
+        : collection(db, "pantry_profiles", pid, "pantry_items");
+    }
+
+    function getShopCollectionRef(pid = activeProfileId) {
+      if (!db) return null;
+      return pid === DEFAULT_PROFILE_ID
+        ? collection(db, "shopping_items")
+        : collection(db, "pantry_profiles", pid, "shopping_items");
+    }
+
+    function getItemDocRef(itemId, pid = activeProfileId) {
+      if (!db) return null;
+      return pid === DEFAULT_PROFILE_ID
+        ? doc(db, "pantry_items", itemId)
+        : doc(db, "pantry_profiles", pid, "pantry_items", itemId);
+    }
+
+    function getShopDocRef(entryId, pid = activeProfileId) {
+      if (!db) return null;
+      return pid === DEFAULT_PROFILE_ID
+        ? doc(db, "shopping_items", entryId)
+        : doc(db, "pantry_profiles", pid, "shopping_items", entryId);
+    }
+
+    function loadProfilesLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROFILES);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length) {
+          profiles = parsed;
+        }
+        if (!profiles.some(p => p.id === DEFAULT_PROFILE_ID)) {
+          profiles.unshift({ id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" });
+        }
+        const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE_PROFILE);
+        if (savedActive && profiles.some(p => p.id === savedActive)) {
+          activeProfileId = savedActive;
+        }
+      } catch {
+        profiles = [{ id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" }];
+        activeProfileId = DEFAULT_PROFILE_ID;
+      }
+    }
+
+    function saveProfilesLocal() {
+      localStorage.setItem(STORAGE_KEY_PROFILES, JSON.stringify(profiles));
+      localStorage.setItem(STORAGE_KEY_ACTIVE_PROFILE, activeProfileId);
+    }
+
+    function getActiveProfile() {
+      return profiles.find(p => p.id === activeProfileId) || profiles[0];
+    }
+
+    function renderProfileUI() {
+      const active = getActiveProfile();
+      const emojiEl = document.getElementById("active-profile-emoji");
+      const nameEl = document.getElementById("active-profile-name");
+      if (emojiEl) emojiEl.textContent = active.emoji || "👤";
+      if (nameEl) nameEl.textContent = active.name;
+
+      const ddList = document.getElementById("profile-dropdown-list");
+      if (ddList) {
+        ddList.innerHTML = profiles.map(p => {
+          const isCurr = p.id === activeProfileId;
+          return `
+            <button type="button" onclick="switchProfile('${p.id}')" class="w-full btn-tactile flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-bold ${isCurr ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "hover:bg-slate-200/60 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"}">
+              <span class="flex items-center gap-2 truncate"><span>${escapeHtml(p.emoji || "👤")}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
+              ${isCurr ? `<span class="text-[10px] font-extrabold text-emerald-500">Active</span>` : ""}
+            </button>
+          `;
+        }).join("");
+      }
+
+      const modalList = document.getElementById("profile-modal-list");
+      if (modalList) {
+        modalList.innerHTML = profiles.map(p => {
+          const isCurr = p.id === activeProfileId;
+          const isDefault = p.id === DEFAULT_PROFILE_ID;
+          return `
+            <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border ${isCurr ? "border-emerald-500/40" : "border-slate-300/50 dark:border-white/10"} flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl">${escapeHtml(p.emoji || "👤")}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold">${isDefault ? "Default Kitchen" : "Custom Profile"}${isCurr ? " • Active" : ""}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${!isCurr ? `<button type="button" onclick="switchProfile('${p.id}'); closeProfileModal();" class="btn-tactile px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold">Switch</button>` : ""}
+                ${!isDefault ? `<button type="button" onclick="deleteProfile('${p.id}')" class="btn-tactile px-2 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold" title="Delete Profile">🗑️</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function toggleProfileMenu() {
+      document.getElementById("profile-dropdown")?.classList.toggle("hidden");
+    }
+
+    function closeProfileMenu() {
+      document.getElementById("profile-dropdown")?.classList.add("hidden");
+    }
+
+    function openProfileModal() {
+      renderProfileUI();
+      document.getElementById("profile-modal")?.classList.remove("hidden");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profile-modal")?.classList.add("hidden");
+    }
+
+    function switchProfile(profileId) {
+      if (!profiles.some(p => p.id === profileId)) return;
+      activeProfileId = profileId;
+      saveProfilesLocal();
+      closeProfileMenu();
+      loadLocalCache();
+      renderProfileUI();
+      renderAll();
+      if (currentUser && isUserAuthorized(currentUser)) {
+        attachProfileDataListeners(currentUser);
+      }
+      const p = getActiveProfile();
+      showToast(`Switched to ${p.emoji} ${p.name}`);
+    }
+
+    async function createProfileForm(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("new-profile-name");
+      const emojiInput = document.getElementById("new-profile-emoji");
+      const name = (nameInput?.value || "").trim();
+      if (!name) return;
+      const newProfile = {
+        id: "prof-" + Date.now(),
+        name,
+        emoji: emojiInput?.value || "👤"
+      };
+      profiles.push(newProfile);
+      saveProfilesLocal();
+      if (cloudActive && db) {
+        try {
+          await setDoc(doc(db, "pantry_profiles", newProfile.id), newProfile);
+        } catch (err) {
+          console.error("Cloud profile save failed:", err);
+        }
+      }
+      if (nameInput) nameInput.value = "";
+      switchProfile(newProfile.id);
+      closeProfileModal();
+      showToast(`Created profile "${name}"!`);
+    }
+
+    async function deleteProfile(profileId) {
+      if (profileId === DEFAULT_PROFILE_ID) return;
+      profiles = profiles.filter(p => p.id !== profileId);
+      if (activeProfileId === profileId) {
+        activeProfileId = DEFAULT_PROFILE_ID;
+        loadLocalCache();
+        if (currentUser && isUserAuthorized(currentUser)) {
+          attachProfileDataListeners(currentUser);
+        }
+      }
+      saveProfilesLocal();
+      renderProfileUI();
+      renderAll();
+      showToast("Profile deleted");
+      if (cloudActive && db) {
+        try {
+          await deleteDoc(doc(db, "pantry_profiles", profileId));
+        } catch (err) {
+          console.error("Cloud profile delete failed:", err);
+        }
+      }
+    }
+
+    // =========================================================
+    // 4. HELPERS (Toast, Theme, ViewMode, Dates, PWA)
     // =========================================================
     let toastTimer = null;
     function showToast(msg) {
@@ -622,6 +983,12 @@ service cloud.firestore {
         el.classList.remove("opacity-100");
         el.classList.add("opacity-0");
       }, 2800);
+    }
+
+    function isUserAuthorized(user) {
+      if (!user || !user.email) return false;
+      const email = user.email.toLowerCase();
+      return ALLOWED_EMAILS.some(e => e.toLowerCase() === email);
     }
 
     function setSyncBadge(state, label, detail) {
@@ -648,9 +1015,9 @@ service cloud.firestore {
       const modalSignIn = document.getElementById("modal-btn-signin");
       const modalSignOut = document.getElementById("modal-btn-signout");
 
-      const isAuthorized = user && user.email && user.email.toLowerCase() === ALLOWED_EMAIL.toLowerCase();
+      const authorized = isUserAuthorized(user);
 
-      if (isAuthorized) {
+      if (authorized) {
         headerSignIn?.classList.add("hidden");
         banner?.classList.add("hidden");
         modalSignIn?.classList.add("hidden");
@@ -660,8 +1027,8 @@ service cloud.firestore {
         if (!isKioskWidget) banner?.classList.remove("hidden");
         modalSignIn?.classList.remove("hidden");
         modalSignOut?.classList.toggle("hidden", !user);
-        if (user && !isAuthorized && bannerText) {
-          bannerText.textContent = `Signed in as ${user.email}, which is not authorized. Sign in with ${ALLOWED_EMAIL} to sync.`;
+        if (user && !authorized && bannerText) {
+          bannerText.textContent = `Signed in as ${user.email}, which is not in ALLOWED_EMAILS.`;
         } else if (bannerText) {
           bannerText.textContent = "Sign in with your Google account to unlock real-time Cloud Sync across your phone and Cozyla.";
         }
@@ -689,8 +1056,6 @@ service cloud.firestore {
       const widEl = document.getElementById("widget-view");
       const headerEl = document.getElementById("app-header");
       const exitBtn = document.getElementById("widget-kiosk-exit");
-      const btnDash = document.getElementById("btn-mode-dashboard");
-      const btnWid = document.getElementById("btn-mode-widget");
 
       if (dashEl) dashEl.classList.toggle("hidden", currentView !== "dashboard");
       if (widEl) widEl.classList.toggle("hidden", currentView !== "widget");
@@ -701,13 +1066,6 @@ service cloud.firestore {
       } else {
         if (headerEl) headerEl.classList.remove("hidden");
         if (exitBtn) exitBtn.classList.add("hidden");
-      }
-
-      if (btnDash && btnWid) {
-        const activeCls = "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm";
-        const inactiveCls = "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white";
-        btnDash.className = "btn-tactile px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (currentView === "dashboard" ? activeCls : inactiveCls);
-        btnWid.className = "btn-tactile px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (currentView === "widget" ? activeCls : inactiveCls);
       }
       renderAll();
     }
@@ -728,6 +1086,15 @@ service cloud.firestore {
     function isLowOrOut(item) {
       if (item.mode === "status") return item.status === "Low" || item.status === "Out";
       return Number(item.qty) <= Number(item.par || 0);
+    }
+
+    function isExpiringSoon(item) {
+      const notOut = item.mode === "status" ? item.status !== "Out" : Number(item.qty) > 0;
+      return daysUntil(item.expiry) <= 3 && notOut;
+    }
+
+    function isQueuedForShopping(item) {
+      return isLowOrOut(item) && !item.hideFromShopping;
     }
 
     function setupPwaManifest() {
@@ -782,7 +1149,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 4. GOOGLE AUTH & CLOUD SYNC LAYER
+    // 5. GOOGLE AUTH & CLOUD SYNC LAYER
     // =========================================================
     async function signInWithGoogle() {
       if (!auth) { showToast("Firebase Auth not initialized"); return; }
@@ -812,9 +1179,14 @@ service cloud.firestore {
       showToast("Signed out");
     }
 
-    function detachCloudListeners() {
+    function detachProfileDataListeners() {
       if (unsubItems) { unsubItems(); unsubItems = null; }
       if (unsubShop) { unsubShop(); unsubShop = null; }
+    }
+
+    function detachCloudListeners() {
+      detachProfileDataListeners();
+      if (unsubProfiles) { unsubProfiles(); unsubProfiles = null; }
       cloudActive = false;
     }
 
@@ -822,13 +1194,41 @@ service cloud.firestore {
       detachCloudListeners();
       if (!db || !user) return;
 
+      // Sync custom profiles list
+      unsubProfiles = onSnapshot(collection(db, "pantry_profiles"), (snap) => {
+        const cloudProfs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const merged = [{ id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" }];
+        cloudProfs.forEach(cp => {
+          if (cp.id !== DEFAULT_PROFILE_ID && !merged.some(m => m.id === cp.id)) {
+            merged.push(cp);
+          }
+        });
+        profiles = merged;
+        if (!profiles.some(p => p.id === activeProfileId)) {
+          activeProfileId = DEFAULT_PROFILE_ID;
+        }
+        saveProfilesLocal();
+        renderProfileUI();
+      }, () => {});
+
+      attachProfileDataListeners(user);
+    }
+
+    function attachProfileDataListeners(user) {
+      detachProfileDataListeners();
+      if (!db || !user) return;
+
+      const itemsCol = getItemsCollectionRef(activeProfileId);
+      const shopCol = getShopCollectionRef(activeProfileId);
+      const pidAtAttach = activeProfileId;
+
       let firstSnap = true;
-      unsubItems = onSnapshot(collection(db, "pantry_items"), (snap) => {
+      unsubItems = onSnapshot(itemsCol, (snap) => {
         cloudActive = true;
         setSyncBadge("cloud", "Cloud Sync", `Signed in as ${user.email}`);
-        if (snap.empty && firstSnap) {
+        if (snap.empty && firstSnap && pidAtAttach === DEFAULT_PROFILE_ID && inventoryItems.length) {
           firstSnap = false;
-          inventoryItems.forEach(item => setDoc(doc(db, "pantry_items", item.id), item).catch(() => {}));
+          inventoryItems.forEach(item => setDoc(getItemDocRef(item.id, pidAtAttach), item).catch(() => {}));
           return;
         }
         firstSnap = false;
@@ -841,7 +1241,7 @@ service cloud.firestore {
         setSyncBadge("error", "Sync Blocked", `Firestore error: ${err.code || err.message}`);
       });
 
-      unsubShop = onSnapshot(collection(db, "shopping_items"), (snap) => {
+      unsubShop = onSnapshot(shopCol, (snap) => {
         manualShoppingItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         saveLocalCache();
         renderAll();
@@ -849,18 +1249,22 @@ service cloud.firestore {
     }
 
     function saveLocalCache() {
-      localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(inventoryItems));
-      localStorage.setItem(STORAGE_KEY_SHOP, JSON.stringify(manualShoppingItems));
+      localStorage.setItem(getItemsStorageKey(), JSON.stringify(inventoryItems));
+      localStorage.setItem(getShopStorageKey(), JSON.stringify(manualShoppingItems));
     }
 
     function loadLocalCache() {
       try {
-        const rawItems = localStorage.getItem(STORAGE_KEY_ITEMS);
-        const rawShop = localStorage.getItem(STORAGE_KEY_SHOP);
-        inventoryItems = rawItems ? JSON.parse(rawItems) : getStarterItems();
+        const rawItems = localStorage.getItem(getItemsStorageKey());
+        const rawShop = localStorage.getItem(getShopStorageKey());
+        if (rawItems) {
+          inventoryItems = JSON.parse(rawItems);
+        } else {
+          inventoryItems = activeProfileId === DEFAULT_PROFILE_ID ? getStarterItems() : [];
+        }
         manualShoppingItems = rawShop ? JSON.parse(rawShop) : [];
       } catch {
-        inventoryItems = getStarterItems();
+        inventoryItems = activeProfileId === DEFAULT_PROFILE_ID ? getStarterItems() : [];
         manualShoppingItems = [];
       }
     }
@@ -874,7 +1278,7 @@ service cloud.firestore {
 
       if (cloudActive && db) {
         try {
-          await setDoc(doc(db, "pantry_items", item.id), item);
+          await setDoc(getItemDocRef(item.id), item);
         } catch (err) {
           console.error("Cloud save failed:", err);
           showToast("Saved locally (Cloud write error)");
@@ -890,7 +1294,7 @@ service cloud.firestore {
 
       if (cloudActive && db) {
         try {
-          await deleteDoc(doc(db, "pantry_items", id));
+          await deleteDoc(getItemDocRef(id));
         } catch (err) {
           console.error("Cloud delete failed:", err);
         }
@@ -903,7 +1307,7 @@ service cloud.firestore {
       renderAll();
       if (cloudActive && db) {
         try {
-          await setDoc(doc(db, "shopping_items", entry.id), entry);
+          await setDoc(getShopDocRef(entry.id), entry);
         } catch (err) {
           console.error("Cloud shop save failed:", err);
         }
@@ -914,9 +1318,10 @@ service cloud.firestore {
       manualShoppingItems = manualShoppingItems.filter(x => x.id !== id);
       saveLocalCache();
       renderAll();
+      showToast("Removed from Shopping List");
       if (cloudActive && db) {
         try {
-          await deleteDoc(doc(db, "shopping_items", id));
+          await deleteDoc(getShopDocRef(id));
         } catch (err) {
           console.error("Cloud shop delete failed:", err);
         }
@@ -924,20 +1329,20 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 5. ITEM ACTIONS
+    // 6. ITEM ACTIONS
     // =========================================================
     function adjustCount(id, delta) {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
       const nextQty = Math.max(0, Number(item.qty || 0) + delta);
-      upsertItem({ ...item, qty: nextQty });
+      upsertItem({ ...item, qty: nextQty, hideFromShopping: false });
       if (nextQty <= Number(item.par || 0)) showToast(`${item.name} queued on Shopping List`);
     }
 
     function setItemStatus(id, status) {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
-      upsertItem({ ...item, status });
+      upsertItem({ ...item, status, hideFromShopping: false });
       if (status === "Low" || status === "Out") showToast(`${item.name} queued on Shopping List`);
     }
 
@@ -945,8 +1350,15 @@ service cloud.firestore {
       const item = inventoryItems.find(x => x.id === id);
       if (!item) return;
       if (item.mode === "status") setItemStatus(id, "Out");
-      else upsertItem({ ...item, qty: 0 });
+      else upsertItem({ ...item, qty: 0, hideFromShopping: false });
       showToast(`${item.name} marked Out → Shopping List`);
+    }
+
+    function dismissFromShopping(id) {
+      const item = inventoryItems.find(x => x.id === id);
+      if (!item) return;
+      upsertItem({ ...item, hideFromShopping: true });
+      showToast(`Removed ${item.name} from Shopping List`);
     }
 
     function moveToFridgeThaw(id) {
@@ -964,6 +1376,7 @@ service cloud.firestore {
         ...item,
         expiry: addDaysISO(days),
         status: "Full",
+        hideFromShopping: false,
         qty: item.mode === "count" ? Math.max(Number(item.par || 1) * 2, Number(item.qty || 0) + 1) : item.qty
       };
       upsertItem(updated);
@@ -993,7 +1406,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 6. RENDERING
+    // 7. RENDERING
     // =========================================================
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -1010,9 +1423,10 @@ service cloud.firestore {
     }
 
     function renderAll() {
-      const expiringItems = inventoryItems.filter(i => daysUntil(i.expiry) <= 3 && (i.mode === "status" ? i.status !== "Out" : Number(i.qty) > 0));
+      const expiringItems = inventoryItems.filter(isExpiringSoon);
       const lowItems = inventoryItems.filter(isLowOrOut);
-      const totalShop = lowItems.length + manualShoppingItems.length;
+      const queuedShopItems = inventoryItems.filter(isQueuedForShopping);
+      const totalShop = queuedShopItems.length + manualShoppingItems.length;
 
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt("kpi-total", inventoryItems.length);
@@ -1022,6 +1436,19 @@ service cloud.firestore {
       setTxt("tab-shop-count", totalShop);
       setTxt("w-kpi-exp", expiringItems.length);
       setTxt("w-kpi-low", totalShop);
+
+      // Highlight active clickable KPI widget
+      const kpiRings = {
+        all: ["kpi-card-all", "ring-2 ring-emerald-500/60"],
+        expiring: ["kpi-card-expiring", "ring-2 ring-amber-500/60"],
+        low: ["kpi-card-low", "ring-2 ring-rose-500/60"],
+        shopping: ["kpi-card-shopping", "ring-2 ring-indigo-500/60"]
+      };
+      Object.entries(kpiRings).forEach(([tabKey, [elId, ringCls]]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        ringCls.split(" ").forEach(c => el.classList.toggle(c, activeTab === tabKey));
+      });
 
       document.querySelectorAll(".tab-btn").forEach(btn => {
         const isActive = btn.dataset.tab === activeTab;
@@ -1038,7 +1465,7 @@ service cloud.firestore {
       if (activeTab === "shopping") {
         invGrid?.classList.add("hidden");
         shopPanel?.classList.remove("hidden");
-        renderShoppingList(lowItems);
+        renderShoppingList(queuedShopItems);
       } else {
         invGrid?.classList.remove("hidden");
         shopPanel?.classList.add("hidden");
@@ -1057,7 +1484,8 @@ service cloud.firestore {
 
       const filtered = inventoryItems
         .filter(item => {
-          if (activeTab === "expiring") return daysUntil(item.expiry) <= 3;
+          if (activeTab === "expiring") return isExpiringSoon(item);
+          if (activeTab === "low") return isLowOrOut(item);
           if (activeTab !== "all" && item.zone !== activeTab) return false;
           if (q && !(item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.zone.toLowerCase().includes(q))) return false;
           return true;
@@ -1120,35 +1548,41 @@ service cloud.firestore {
       }).join("");
     }
 
-    function renderShoppingList(lowItems) {
+    function renderShoppingList(queuedItems) {
       const container = document.getElementById("shopping-list-container");
       if (!container) return;
 
-      if (!lowItems.length && !manualShoppingItems.length) {
+      if (!queuedItems.length && !manualShoppingItems.length) {
         container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">Your shopping list is empty. Items marked <b>Low</b>, <b>Out</b>, or at Par Level automatically appear here.</div>`;
         return;
       }
 
-      const autoHtml = lowItems.map(item => `
+      const autoHtml = queuedItems.map(item => `
         <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <button onclick="restockFromShopping('${item.id}')" class="btn-tactile w-7 h-7 rounded-xl border-2 border-emerald-500 flex items-center justify-center text-emerald-500 hover:bg-emerald-500 hover:text-slate-950 font-bold" title="Check off & Restock">✓</button>
-            <div>
-              <div class="font-bold text-sm">${escapeHtml(item.name)}</div>
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="restockFromShopping('${item.id}')" class="btn-tactile w-7 h-7 rounded-xl border-2 border-emerald-500 flex items-center justify-center text-emerald-500 hover:bg-emerald-500 hover:text-slate-950 font-bold shrink-0" title="Check off & Restock">✓</button>
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate">${escapeHtml(item.name)}</div>
               <div class="text-[11px] text-rose-500 font-semibold">Auto-queued (${item.mode === "count" ? `${item.qty} ${item.unit} left` : item.status}) &bull; Restocks to ${item.zone}</div>
             </div>
           </div>
-          <button onclick="restockFromShopping('${item.id}')" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold">Restock</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="restockFromShopping('${item.id}')" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold">Restock</button>
+            <button onclick="dismissFromShopping('${item.id}')" class="btn-tactile p-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-bold" title="Remove from Shopping List">🗑️</button>
+          </div>
         </div>
       `).join("");
 
       const manualHtml = manualShoppingItems.map(entry => `
         <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <button onclick="removeManualShopItem('${entry.id}')" class="btn-tactile w-7 h-7 rounded-xl border-2 border-indigo-400 flex items-center justify-center text-indigo-400 hover:bg-indigo-400 hover:text-slate-950 font-bold">✓</button>
-            <div class="font-bold text-sm">${escapeHtml(entry.name)}</div>
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="removeManualShopItem('${entry.id}')" class="btn-tactile w-7 h-7 rounded-xl border-2 border-indigo-400 flex items-center justify-center text-indigo-400 hover:bg-indigo-400 hover:text-slate-950 font-bold shrink-0" title="Check off">✓</button>
+            <div class="font-bold text-sm truncate">${escapeHtml(entry.name)}</div>
           </div>
-          <span class="text-[11px] text-slate-400 font-semibold">Manual</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[11px] text-slate-400 font-semibold">Manual</span>
+            <button onclick="removeManualShopItem('${entry.id}')" class="btn-tactile p-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-bold" title="Remove from Shopping List">🗑️</button>
+          </div>
         </div>
       `).join("");
 
@@ -1202,7 +1636,152 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 7. MODALS & FORMS
+    // 8. AUTO ITEM SEARCH & SUGGESTED EXPIRATION DATES
+    // =========================================================
+    function showExpirySuggestion(days, zone, label) {
+      currentSuggestedDays = days;
+      const pill = document.getElementById("expiry-suggestion-pill");
+      const text = document.getElementById("expiry-suggestion-text");
+      if (!pill || !text) return;
+      const iso = addDaysISO(days);
+      text.textContent = `✨ Suggested for ${label || "this item"} (${zone}): ~${days} days (${formatShortDate(iso)})`;
+      pill.classList.remove("hidden");
+      pill.classList.add("flex");
+    }
+
+    function hideExpirySuggestion() {
+      currentSuggestedDays = null;
+      const pill = document.getElementById("expiry-suggestion-pill");
+      if (pill) {
+        pill.classList.add("hidden");
+        pill.classList.remove("flex");
+      }
+    }
+
+    function applySuggestedExpiry() {
+      if (currentSuggestedDays == null) return;
+      document.getElementById("f-expiry").value = addDaysISO(currentSuggestedDays);
+      showToast(`Expiration set to +${currentSuggestedDays} days`);
+    }
+
+    function selectSmartSuggestion(itemObj) {
+      document.getElementById("f-name").value = itemObj.name;
+      document.getElementById("f-zone").value = itemObj.zone;
+      document.getElementById("f-category").value = itemObj.category;
+      currentSuggestedFood = itemObj;
+
+      const days = (itemObj.days && itemObj.days[itemObj.zone])
+        || (SHELF_LIFE_DAYS[itemObj.zone] && SHELF_LIFE_DAYS[itemObj.zone][itemObj.category])
+        || 14;
+
+      document.getElementById("f-expiry").value = addDaysISO(days);
+      showExpirySuggestion(days, itemObj.zone, itemObj.name);
+      closeItemSuggestions();
+    }
+
+    function closeItemSuggestions() {
+      const box = document.getElementById("item-suggestions");
+      if (box) box.classList.add("hidden");
+    }
+
+    function renderSuggestionList(localMatches, webMatches = []) {
+      const box = document.getElementById("item-suggestions");
+      if (!box) return;
+      const combined = [...localMatches, ...webMatches];
+      if (!combined.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.innerHTML = combined.map((m, idx) => {
+        const d = (m.days && m.days[m.zone]) || (SHELF_LIFE_DAYS[m.zone] && SHELF_LIFE_DAYS[m.zone][m.category]) || 14;
+        const badge = m.source === "off"
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 font-bold">Web</span>`
+          : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">~${d}d</span>`;
+        return `
+          <button type="button" data-sidx="${idx}" class="suggestion-row w-full text-left px-3.5 py-2.5 hover:bg-emerald-500/10 flex items-center justify-between gap-2 transition-colors">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${CATEGORY_EMOJIS[m.category] || "📦"} ${escapeHtml(m.name)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(m.zone)} &bull; ${escapeHtml(m.category)} &bull; Est. ${d} days</div>
+            </div>
+            ${badge}
+          </button>
+        `;
+      }).join("");
+      box.querySelectorAll(".suggestion-row").forEach((btn, i) => {
+        btn.addEventListener("click", () => selectSmartSuggestion(combined[i]));
+      });
+      box.classList.remove("hidden");
+    }
+
+    function handleItemNameInput() {
+      const q = (document.getElementById("f-name")?.value || "").trim();
+      const statusEl = document.getElementById("smart-search-status");
+      if (q.length < 2) {
+        closeItemSuggestions();
+        currentSuggestedFood = null;
+        if (statusEl) statusEl.classList.add("hidden");
+        return;
+      }
+
+      const lower = q.toLowerCase();
+      const localMatches = SMART_FOOD_DB
+        .filter(f => f.name.toLowerCase().includes(lower))
+        .slice(0, 5);
+
+      if (localMatches.length) {
+        renderSuggestionList(localMatches);
+        const top = localMatches[0];
+        const zone = document.getElementById("f-zone").value;
+        const d = (top.days && top.days[zone]) || (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][top.category]) || 14;
+        showExpirySuggestion(d, zone, top.name);
+      } else {
+        closeItemSuggestions();
+      }
+
+      // Debounced Open Food Facts live search
+      clearTimeout(searchDebounceTimer);
+      if (q.length >= 3) {
+        if (statusEl) statusEl.classList.remove("hidden");
+        searchDebounceTimer = setTimeout(async () => {
+          try {
+            const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=4&fields=product_name,brands,categories_tags`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const currentVal = (document.getElementById("f-name")?.value || "").trim().toLowerCase();
+            if (currentVal !== lower) return;
+            const webMatches = (data.products || [])
+              .filter(p => p.product_name)
+              .map(p => {
+                const brand = p.brands ? p.brands.split(",")[0].trim() : "";
+                const fullName = brand && !p.product_name.toLowerCase().includes(brand.toLowerCase())
+                  ? `${brand} ${p.product_name}` : p.product_name;
+                const { zone, category } = inferZoneCategoryFromTags(p.categories_tags || [], fullName);
+                return { name: fullName, zone, category, source: "off" };
+              });
+            renderSuggestionList(localMatches, webMatches);
+          } catch {
+            // Silent fallback to local catalog
+          } finally {
+            if (statusEl) statusEl.classList.add("hidden");
+          }
+        }, 420);
+      }
+    }
+
+    function inferZoneCategoryFromTags(tagsArr, name = "") {
+      const tags = (tagsArr.join(" ") + " " + name).toLowerCase();
+      if (/frozen|ice cream|edamame/.test(tags)) return { zone: "Freezer", category: "Frozen Meals" };
+      if (/meat|poultry|chicken|beef|pork|salmon|turkey/.test(tags)) return { zone: "Fridge", category: "Meat & Poultry" };
+      if (/dairy|egg|milk|cheese|yogurt|butter/.test(tags)) return { zone: "Fridge", category: "Dairy & Eggs" };
+      if (/produce|vegetable|fruit|spinach|broccoli|apple|berry/.test(tags)) return { zone: "Fridge", category: "Produce" };
+      if (/sauce|condiment|ketchup|buffalo|dressing|spice/.test(tags)) return { zone: "Fridge", category: "Sauces & Spices" };
+      if (/beverage|soda|drink|juice|water/.test(tags)) return { zone: "Fridge", category: "Beverages" };
+      if (/cereal|rice|pasta|bread|oat|grain/.test(tags)) return { zone: "Pantry", category: "Grains & Dry" };
+      return { zone: "Pantry", category: "Other" };
+    }
+
+    // =========================================================
+    // 9. MODALS & FORMS
     // =========================================================
     function toggleQuantityFields() {
       const mode = document.getElementById("f-mode").value;
@@ -1210,20 +1789,31 @@ service cloud.firestore {
       document.getElementById("status-fields").classList.toggle("hidden", mode !== "status");
     }
 
-    function applyAutoExpiration() {
+    function applyAutoExpiration(showBanner = false) {
       const zone = document.getElementById("f-zone").value;
       const cat = document.getElementById("f-category").value;
-      const days = (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][cat]) || 14;
+      let days = (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][cat]) || 14;
+      let label = cat;
+
+      if (currentSuggestedFood && currentSuggestedFood.days && currentSuggestedFood.days[zone]) {
+        days = currentSuggestedFood.days[zone];
+        label = currentSuggestedFood.name;
+      }
       document.getElementById("f-expiry").value = addDaysISO(days);
+      if (showBanner) showExpirySuggestion(days, zone, label);
     }
 
     function openAddModal(prefill = null) {
       document.getElementById("item-form").reset();
       document.getElementById("f-id").value = "";
       document.getElementById("f-barcode").value = "";
+      document.getElementById("f-unit").value = "pcs";
       document.getElementById("f-thumb-wrap").classList.add("hidden");
       document.getElementById("f-thumb-wrap").classList.remove("flex");
       document.getElementById("add-modal-title").textContent = "Add Kitchen Item";
+      currentSuggestedFood = null;
+      closeItemSuggestions();
+      hideExpirySuggestion();
 
       if (prefill) {
         if (prefill.name) document.getElementById("f-name").value = prefill.name;
@@ -1237,7 +1827,7 @@ service cloud.firestore {
         }
       }
       toggleQuantityFields();
-      applyAutoExpiration();
+      applyAutoExpiration(Boolean(prefill && prefill.name));
       document.getElementById("add-modal").classList.remove("hidden");
     }
 
@@ -1261,12 +1851,14 @@ service cloud.firestore {
     }
 
     function closeAddModal() {
+      closeItemSuggestions();
       document.getElementById("add-modal").classList.add("hidden");
     }
 
     function saveItemForm(e) {
       e.preventDefault();
       const id = document.getElementById("f-id").value || ("item-" + Date.now());
+      const existing = inventoryItems.find(x => x.id === id);
       const item = {
         id,
         name: document.getElementById("f-name").value.trim(),
@@ -1275,10 +1867,11 @@ service cloud.firestore {
         mode: document.getElementById("f-mode").value,
         expiry: document.getElementById("f-expiry").value,
         qty: Number(document.getElementById("f-qty").value || 0),
-        unit: document.getElementById("f-unit").value.trim() || "pcs",
+        unit: existing?.unit || "pcs",
         par: Number(document.getElementById("f-par").value || 0),
         status: document.getElementById("f-status").value,
-        staple: document.getElementById("f-staple").checked
+        staple: document.getElementById("f-staple").checked,
+        hideFromShopping: false
       };
       upsertItem(item);
       closeAddModal();
@@ -1301,13 +1894,12 @@ service cloud.firestore {
       const qty = match ? Number(match[1]) : 1;
       const name = match ? match[2].trim() : clean;
       const lower = name.toLowerCase();
-      let zone = "Pantry", category = "Other";
-      if (/frozen|ice|edamame/.test(lower)) { zone = "Freezer"; category = "Frozen Meals"; }
-      else if (/chicken|beef|pork|steak|turkey|meat|salmon/.test(lower)) { zone = "Fridge"; category = "Meat & Poultry"; }
-      else if (/egg|milk|cheese|yogurt|butter|cream/.test(lower)) { zone = "Fridge"; category = "Dairy & Eggs"; }
-      else if (/broccoli|spinach|lettuce|apple|berry|onion|pepper|produce/.test(lower)) { zone = "Fridge"; category = "Produce"; }
-      else if (/sauce|salsa|ketchup|buffalo|spice|dressing/.test(lower)) { zone = "Fridge"; category = "Sauces & Spices"; }
-      else if (/rice|pasta|oat|bread|cereal|flour/.test(lower)) { zone = "Pantry"; category = "Grains & Dry"; }
+      const dbMatch = SMART_FOOD_DB.find(f => lower.includes(f.name.toLowerCase()) || f.name.toLowerCase().includes(lower));
+      if (dbMatch) {
+        const d = dbMatch.days[dbMatch.zone] || 14;
+        return { name, qty, zone: dbMatch.zone, category: dbMatch.category, expiry: addDaysISO(d) };
+      }
+      const { zone, category } = inferZoneCategoryFromTags([], name);
       const days = (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][category]) || 14;
       return { name, qty, zone, category, expiry: addDaysISO(days) };
     }
@@ -1330,7 +1922,7 @@ service cloud.firestore {
           id: "bulk-" + Date.now() + "-" + idx,
           name: p.name, zone: p.zone, category: p.category,
           mode: "count", qty: p.qty, unit: "pcs", par: 1,
-          status: "Full", expiry: p.expiry, staple: false
+          status: "Full", expiry: p.expiry, staple: false, hideFromShopping: false
         });
       });
       closeBulkModal();
@@ -1340,7 +1932,8 @@ service cloud.firestore {
     function openSetupModal() {
       const base = window.location.origin + window.location.pathname;
       const input = document.getElementById("cozyla-url-input");
-      if (input) input.value = base + "?view=widget";
+      const profParam = activeProfileId !== DEFAULT_PROFILE_ID ? `&profile=${encodeURIComponent(activeProfileId)}` : "";
+      if (input) input.value = `${base}?view=widget${profParam}`;
       document.getElementById("setup-modal").classList.remove("hidden");
     }
 
@@ -1355,7 +1948,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 8. BARCODE SCANNER & OPEN FOOD FACTS
+    // 10. BARCODE SCANNER & OPEN FOOD FACTS
     // =========================================================
     function playBeep() {
       try {
@@ -1383,14 +1976,7 @@ service cloud.firestore {
           const brand = p.brands ? p.brands.split(",")[0].trim() : "";
           const prodName = p.product_name || "Unknown Product";
           const fullName = brand && !prodName.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${prodName}` : prodName;
-          const tags = (p.categories_tags || []).join(" ").toLowerCase();
-          let zone = "Pantry", category = "Other";
-          if (tags.includes("frozen")) { zone = "Freezer"; category = "Frozen Meals"; }
-          else if (tags.includes("meat") || tags.includes("poultry")) { zone = "Fridge"; category = "Meat & Poultry"; }
-          else if (tags.includes("dairy") || tags.includes("egg") || tags.includes("milk") || tags.includes("cheese")) { zone = "Fridge"; category = "Dairy & Eggs"; }
-          else if (tags.includes("sauce") || tags.includes("condiment") || tags.includes("ketchup")) { zone = "Fridge"; category = "Sauces & Spices"; }
-          else if (tags.includes("beverage") || tags.includes("soda") || tags.includes("drink")) { zone = "Fridge"; category = "Beverages"; }
-          else if (tags.includes("cereal") || tags.includes("rice") || tags.includes("pasta")) { zone = "Pantry"; category = "Grains & Dry"; }
+          const { zone, category } = inferZoneCategoryFromTags(p.categories_tags || [], fullName);
 
           openAddModal({ name: fullName, zone, category, barcode, thumb: p.image_front_small_url || "" });
           showToast(`Found: ${fullName}`);
@@ -1491,13 +2077,35 @@ service cloud.firestore {
       }
     }
 
+    // Close dropdowns when clicking outside
+    document.addEventListener("click", (e) => {
+      const switcher = document.getElementById("btn-profile-switcher");
+      const dropdown = document.getElementById("profile-dropdown");
+      if (dropdown && !dropdown.classList.contains("hidden") && !dropdown.contains(e.target) && !switcher?.contains(e.target)) {
+        closeProfileMenu();
+      }
+      const nameInput = document.getElementById("f-name");
+      const sugBox = document.getElementById("item-suggestions");
+      if (sugBox && !sugBox.classList.contains("hidden") && !sugBox.contains(e.target) && e.target !== nameInput) {
+        closeItemSuggestions();
+      }
+    });
+
     // =========================================================
-    // 9. INITIALIZATION (Local-First + Google Auth Cloud Sync)
+    // 11. INITIALIZATION (Local-First + Google Auth Cloud Sync)
     // =========================================================
     async function initApp() {
       const params = new URLSearchParams(window.location.search);
       const savedTheme = params.get("theme") || localStorage.getItem(STORAGE_KEY_THEME) || "dark";
       applyTheme(savedTheme);
+
+      loadProfilesLocal();
+      const urlProfile = params.get("profile");
+      if (urlProfile && profiles.some(p => p.id === urlProfile)) {
+        activeProfileId = urlProfile;
+        saveProfilesLocal();
+      }
+      renderProfileUI();
 
       isKioskWidget = params.get("view") === "widget" || window.location.hash === "#widget";
       setupPwaManifest();
@@ -1517,8 +2125,9 @@ service cloud.firestore {
         });
 
         onAuthStateChanged(auth, (user) => {
+          currentUser = user;
           updateAuthUI(user);
-          if (user && user.email && user.email.toLowerCase() === ALLOWED_EMAIL.toLowerCase()) {
+          if (user && isUserAuthorized(user)) {
             setSyncBadge("connecting", "Connecting...", `Signed in as ${user.email}`);
             attachCloudListeners(user);
           } else if (user) {
@@ -1543,12 +2152,21 @@ service cloud.firestore {
       triggerPwaInstall,
       signInWithGoogle,
       signOutGoogle,
+      toggleProfileMenu,
+      closeProfileMenu,
+      openProfileModal,
+      closeProfileModal,
+      switchProfile,
+      createProfileForm,
+      deleteProfile,
       openAddModal,
       openEditModal,
       closeAddModal,
       saveItemForm,
       toggleQuantityFields,
       applyAutoExpiration,
+      applySuggestedExpiry,
+      handleItemNameInput,
       openBulkModal,
       closeBulkModal,
       updateBulkPreview,
@@ -1566,6 +2184,7 @@ service cloud.firestore {
       adjustCount,
       setItemStatus,
       markItemOut,
+      dismissFromShopping,
       moveToFridgeThaw,
       removeItem,
       restockFromShopping,
