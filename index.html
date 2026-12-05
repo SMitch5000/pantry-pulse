@@ -154,21 +154,34 @@
           </div>
         </div>
 
-        <!-- Right Action Controls (Profile Switcher + Actions; Wall Widget Slider Removed) -->
+        <!-- Right Action Controls (Wall Widget Slider Removed) -->
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Profile Switcher Pill -->
-          <div class="relative">
-            <button type="button" id="btn-profile-switcher" onclick="toggleProfileMenu()" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 text-xs font-bold border border-slate-300/60 dark:border-white/10" title="Switch or Add Profile">
-              <span id="active-profile-emoji">👤</span>
-              <span id="active-profile-name" class="max-w-[90px] truncate">Main Kitchen</span>
+          <!-- Signed-In User Account Menu -->
+          <div id="user-menu-wrap" class="hidden relative">
+            <button type="button" id="btn-user-menu" onclick="toggleUserMenu()" class="btn-tactile inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-200/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 text-xs font-bold border border-slate-300/60 dark:border-white/10" title="Account & Users">
+              <img id="user-avatar" src="" alt="" class="hidden w-5 h-5 rounded-full object-cover" />
+              <span id="user-initial" class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-[11px] font-extrabold">U</span>
+              <span id="user-display-name" class="max-w-[96px] truncate">Account</span>
               <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-56 glass-card rounded-2xl p-2 z-50 shadow-2xl space-y-1">
-              <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Profiles</div>
-              <div id="profile-dropdown-list" class="space-y-1"></div>
-              <div class="border-t border-slate-300/40 dark:border-white/10 my-1"></div>
-              <button type="button" onclick="closeProfileMenu(); openProfileModal();" class="w-full btn-tactile flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10">
-                <span>➕</span> Add / Manage Profiles
+            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-64 glass-card rounded-2xl p-2.5 z-50 shadow-2xl space-y-1.5">
+              <div class="px-2 py-1">
+                <div id="dd-user-name" class="text-xs font-extrabold truncate">User</div>
+                <div id="dd-user-email" class="text-[11px] text-slate-400 truncate">email@example.com</div>
+                <div id="dd-user-role" class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">Owner</div>
+              </div>
+              <div class="border-t border-slate-300/40 dark:border-white/10"></div>
+              <button id="dd-btn-manage-users" type="button" onclick="closeUserMenu(); openUsersModal();" class="hidden w-full btn-tactile flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10">
+                <span>👥</span> Manage Users
+              </button>
+              <button type="button" onclick="closeUserMenu(); openSetupModal();" class="w-full btn-tactile flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/5">
+                <span>⚙️</span> Account, AI &amp; Sync Setup
+              </button>
+              <button type="button" onclick="closeUserMenu(); signInWithGoogle();" class="w-full btn-tactile flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/5">
+                <span>🔄</span> Switch Google Account
+              </button>
+              <button type="button" onclick="closeUserMenu(); signOutGoogle();" class="w-full btn-tactile flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-500/10">
+                <span>🚪</span> Sign Out
               </button>
             </div>
           </div>
@@ -200,12 +213,12 @@
     </div>
   </header>
 
-  <!-- Auth Banner (Shown when not signed in to Cloud Sync) -->
+  <!-- Auth Banner (Shown when not signed in or unapproved user) -->
   <div id="auth-banner" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pt-4">
     <div class="glass-card rounded-2xl p-3.5 border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
         <span class="text-amber-500 text-base">🔒</span>
-        <span id="auth-banner-text">Sign in with your Google account to unlock real-time Cloud Sync across your phone and Cozyla.</span>
+        <span id="auth-banner-text">Sign in with your Google account to unlock real-time Cloud Sync across your devices.</span>
       </div>
       <button onclick="signInWithGoogle()" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Sign in with Google</button>
     </div>
@@ -297,7 +310,6 @@
 
     <!-- ==================== COZYLA WALL WIDGET VIEW (?view=widget) ==================== -->
     <section id="widget-view" class="hidden space-y-4">
-      <!-- Live Clock & Status Header -->
       <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div id="widget-clock" class="text-4xl sm:text-5xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">--:--</div>
@@ -315,7 +327,6 @@
         </div>
       </div>
 
-      <!-- Use First Priority Strip -->
       <div class="glass-card rounded-3xl p-5 border-amber-500/25">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2 text-amber-500">
@@ -326,7 +337,6 @@
         <div id="widget-priority-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Quick-Deplete Staples -->
       <div class="glass-card rounded-3xl p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
@@ -364,13 +374,16 @@
       <form id="item-form" onsubmit="saveItemForm(event)" class="space-y-3.5">
         <input type="hidden" id="f-id" />
 
-        <!-- Item Name with Auto-Search & Expiration Suggestions -->
+        <!-- Item Name with AI & Auto-Search + Suggested Expiration -->
         <div class="relative">
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Item Name</label>
-            <span id="smart-search-status" class="text-[10px] font-bold text-emerald-500 hidden">✨ Auto-searching...</span>
+            <span id="smart-search-status" class="text-[10px] font-bold text-emerald-500 hidden">✨ Searching...</span>
           </div>
-          <input id="f-name" type="text" required autocomplete="off" oninput="handleItemNameInput()" onfocus="handleItemNameInput()" placeholder="Type any food (e.g., Chicken Thighs, Milk, Eggs)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+          <div class="flex gap-2">
+            <input id="f-name" type="text" required autocomplete="off" oninput="handleItemNameInput()" onfocus="handleItemNameInput()" placeholder="Type any food (e.g., Chicken Thighs, Milk, Leftover Curry)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+            <button type="button" id="btn-ai-lookup" onclick="triggerAiItemLookup(true)" class="btn-tactile px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold border border-indigo-500/30 whitespace-nowrap" title="Use Gemini AI to estimate zone, category, and expiration date">✨ AI</button>
+          </div>
           <div id="item-suggestions" class="hidden absolute left-0 right-0 mt-1.5 z-50 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-white/15 shadow-2xl max-h-52 overflow-y-auto divide-y divide-slate-200/60 dark:divide-white/5"></div>
         </div>
 
@@ -458,37 +471,41 @@
     </div>
   </div>
 
-  <!-- ==================== PROFILE MANAGEMENT MODAL ==================== -->
-  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
+  <!-- ==================== MANAGE USERS MODAL (OWNER ONLY) ==================== -->
+  <div id="users-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold">Manage Profiles</h3>
-        <button onclick="closeProfileModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
+        <h3 class="text-lg font-extrabold">Manage Users</h3>
+        <button onclick="closeUsersModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Each profile has its own separate inventory and shopping list, synced across devices.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Approve other Google accounts to use PantryPulse. Choose <b>Separate Pantry</b> to give them their own private inventory and shopping list, or <b>Shared Kitchen</b> to share yours.</p>
 
-      <!-- Existing Profiles List -->
-      <div id="profile-modal-list" class="space-y-2"></div>
-
-      <!-- Create New Profile Form -->
-      <form onsubmit="createProfileForm(event)" class="pt-3 border-t border-slate-300/40 dark:border-white/10 space-y-3">
-        <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Add New Profile</div>
+      <!-- Share App Link -->
+      <div class="p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 space-y-1.5">
+        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">App Link to Share with Approved Users</div>
         <div class="flex gap-2">
-          <select id="new-profile-emoji" class="w-16 px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/70 dark:border-white/10 text-base text-center">
-            <option value="👤">👤</option>
-            <option value="🏠">🏠</option>
-            <option value="🍳">🍳</option>
-            <option value="💪">💪</option>
-            <option value="🐾">🐾</option>
-            <option value="🧊">🧊</option>
-            <option value="🌿">🌿</option>
-            <option value="⭐">⭐</option>
+          <input id="share-app-url-input" type="text" readonly class="flex-1 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900 border border-slate-300/60 dark:border-white/10 text-xs font-mono" />
+          <button type="button" onclick="copyTextField('share-app-url-input', 'App link copied!')" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Copy</button>
+        </div>
+      </div>
+
+      <!-- Existing Approved Users List -->
+      <div id="users-modal-list" class="space-y-2"></div>
+
+      <!-- Add New User Form -->
+      <form onsubmit="addApprovedUserForm(event)" class="pt-3 border-t border-slate-300/40 dark:border-white/10 space-y-3">
+        <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Add Another User</div>
+        <input id="new-user-email" type="email" required placeholder="User's Google email (e.g., friend@gmail.com)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="new-user-label" type="text" maxlength="32" placeholder="Name (optional, e.g., Mom)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+          <select id="new-user-access" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/70 dark:border-white/10 text-sm">
+            <option value="private">Separate Pantry (Private)</option>
+            <option value="shared">Shared Kitchen (Yours)</option>
           </select>
-          <input id="new-profile-name" type="text" required maxlength="28" placeholder="Profile name (e.g., Meal Prep, Guest)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeProfileModal()" class="btn-tactile px-4 py-2 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold">Close</button>
-          <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Create Profile</button>
+          <button type="button" onclick="closeUsersModal()" class="btn-tactile px-4 py-2 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold">Close</button>
+          <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Add User</button>
         </div>
       </form>
     </div>
@@ -519,7 +536,6 @@
         <button onclick="closeScannerModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
       </div>
 
-      <!-- Camera Viewport -->
       <div class="relative w-full h-64 rounded-2xl overflow-hidden bg-slate-950 border border-emerald-500/30">
         <div id="reader" class="w-full h-full"></div>
         <div class="pointer-events-none absolute inset-4">
@@ -533,7 +549,6 @@
 
       <div id="scanner-status" class="text-xs text-center font-semibold text-slate-400">Starting rear camera...</div>
 
-      <!-- Camera Controls -->
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button onclick="switchScannerCamera()" class="btn-tactile px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold">🔄 Switch Cam</button>
         <button onclick="toggleScannerTorch()" class="btn-tactile px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold">🔦 Flash</button>
@@ -543,7 +558,6 @@
         </label>
       </div>
 
-      <!-- Sample Barcode Testers -->
       <div class="pt-2 border-t border-white/10">
         <p class="text-[11px] font-bold text-slate-400 mb-2">Test Sample Scans (Open Food Facts):</p>
         <div class="flex flex-wrap gap-1.5">
@@ -555,11 +569,11 @@
     </div>
   </div>
 
-  <!-- ==================== SYNC & ACCOUNT SETUP MODAL ==================== -->
+  <!-- ==================== SYNC, AI & ACCOUNT SETUP MODAL ==================== -->
   <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 my-auto max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold">Account &amp; Sync Setup</h3>
+        <h3 class="text-lg font-extrabold">Account, AI &amp; Sync Setup</h3>
         <button onclick="closeSetupModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 text-lg">&times;</button>
       </div>
 
@@ -569,33 +583,57 @@
         <div class="flex items-center gap-2 pt-1 flex-wrap">
           <button id="modal-btn-signin" onclick="signInWithGoogle()" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Sign in with Google</button>
           <button id="modal-btn-signout" onclick="signOutGoogle()" class="hidden btn-tactile px-3.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-500 text-xs font-bold">Sign Out</button>
-          <button onclick="closeSetupModal(); openProfileModal();" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Manage Profiles</button>
+          <button id="modal-btn-manage-users" onclick="closeSetupModal(); openUsersModal();" class="hidden btn-tactile px-3.5 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold">👥 Manage Users</button>
         </div>
       </div>
 
+      <!-- Gemini AI Key for Smart Item Search -->
       <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Cozyla Wall Widget URL (Active Profile)</label>
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Gemini API Key (Optional — Powers ✨ AI Item Search &amp; Expiration)</label>
+        <div class="flex gap-2">
+          <input id="gemini-key-input" type="password" placeholder="Paste Gemini API key from aistudio.google.com..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs font-mono" />
+          <button type="button" onclick="saveGeminiApiKey()" class="btn-tactile px-3.5 py-2 rounded-xl bg-indigo-500 text-white text-xs font-extrabold">Save</button>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Stored locally on this device only. Without a key, item search still uses the built-in catalog + Open Food Facts.</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Cozyla Wall Widget URL</label>
         <div class="flex gap-2">
           <input id="cozyla-url-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-xs font-mono" />
           <button onclick="copyTextField('cozyla-url-input', 'Cozyla URL copied!')" class="btn-tactile px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Copy</button>
         </div>
       </div>
 
-      <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Firestore Security Rules (Supports Multiple Profiles)</label>
-        <textarea id="firestore-rules-box" rows="10" readonly class="w-full p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono">rules_version = '2';
+      <div id="owner-rules-section" class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Firestore Security Rules (Multi-User Support — Paste Once in Firebase Console)</label>
+        <textarea id="firestore-rules-box" rows="12" readonly class="w-full p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-[11px] font-mono">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAllowed() {
-      return request.auth != null && request.auth.token.email in [
-        "shariyfmitchell94@gmail.com"
-      ];
+    function isOwner() {
+      return request.auth != null && request.auth.token.email.lower() == "shariyfmitchell94@gmail.com";
     }
-    match /pantry_items/{docId} { allow read, write: if isAllowed(); }
-    match /shopping_items/{docId} { allow read, write: if isAllowed(); }
-    match /pantry_profiles/{profileId} {
-      allow read, write: if isAllowed();
-      match /{subcol}/{docId} { allow read, write: if isAllowed(); }
+    function isApprovedUser() {
+      return isOwner() || (
+        request.auth != null &&
+        exists(/databases/$(database)/documents/allowed_users/$(request.auth.token.email.lower()))
+      );
+    }
+    function hasSharedAccess() {
+      return isOwner() || (
+        request.auth != null &&
+        exists(/databases/$(database)/documents/allowed_users/$(request.auth.token.email.lower())) &&
+        get(/databases/$(database)/documents/allowed_users/$(request.auth.token.email.lower())).data.access == "shared"
+      );
+    }
+    match /allowed_users/{email} {
+      allow read: if isOwner() || (request.auth != null && request.auth.token.email.lower() == email);
+      allow write: if isOwner();
+    }
+    match /pantry_items/{docId} { allow read, write: if hasSharedAccess(); }
+    match /shopping_items/{docId} { allow read, write: if hasSharedAccess(); }
+    match /users/{userId}/{subcol}/{docId} {
+      allow read, write: if isApprovedUser() && request.auth.uid == userId;
     }
   }
 }</textarea>
@@ -623,10 +661,10 @@ service cloud.firestore {
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================
-    // 1. USER FIREBASE CONFIG & AUTHORIZED EMAILS
+    // 1. FIREBASE CONFIG & OWNER ACCOUNT
     // =========================================================
     const USER_FIREBASE_CONFIG = {
       apiKey: "AIzaSyA4Th4gbJDOIc7g2lGwKbkhRSZ6KuS5-Gw",
@@ -636,34 +674,27 @@ service cloud.firestore {
       messagingSenderId: "604144698431",
       appId: "1:604144698431:web:8712aef7282dee2e76648a"
     };
-    const ALLOWED_EMAILS = [
-      "shariyfmitchell94@gmail.com"
-    ];
+    const OWNER_EMAIL = "shariyfmitchell94@gmail.com";
 
     // =========================================================
-    // 2. STATE, PROFILES & SMART FOOD DATABASE
+    // 2. STATE & SMART FOOD DATABASE
     // =========================================================
-    const STORAGE_KEY_PROFILES = "pantrypulse_profiles_v1";
-    const STORAGE_KEY_ACTIVE_PROFILE = "pantrypulse_active_profile_v1";
     const STORAGE_KEY_THEME = "pantrypulse_theme";
-    const DEFAULT_PROFILE_ID = "default";
+    const STORAGE_KEY_GEMINI_KEY = "pantrypulse_gemini_api_key";
 
     let auth = null;
     let db = null;
     let currentUser = null;
+    let currentAccessMode = "none"; // "owner" | "shared" | "private" | "none"
+    let approvedUsers = [];
     let unsubItems = null;
     let unsubShop = null;
-    let unsubProfiles = null;
+    let unsubUsers = null;
     let cloudActive = false;
     let activeTab = "all";
     let currentView = "dashboard";
     let isKioskWidget = false;
     let deferredPwaPrompt = null;
-
-    let profiles = [
-      { id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" }
-    ];
-    let activeProfileId = DEFAULT_PROFILE_ID;
 
     let inventoryItems = [];
     let manualShoppingItems = [];
@@ -676,6 +707,7 @@ service cloud.firestore {
     let currentSuggestedDays = null;
     let currentSuggestedFood = null;
     let searchDebounceTimer = null;
+    let aiDebounceTimer = null;
 
     const CATEGORY_EMOJIS = {
       "Meat & Poultry": "🍗",
@@ -694,7 +726,6 @@ service cloud.firestore {
       Pantry:  { "Meat & Poultry": 180, "Dairy & Eggs": 30, "Produce": 7, "Sauces & Spices": 240, "Grains & Dry": 365, "Beverages": 180, "Frozen Meals": 90, "Other": 180 }
     };
 
-    // Built-in Smart Food Catalog with zone-aware expiration suggestions
     const SMART_FOOD_DB = [
       { name: "Boneless Chicken Thighs", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 2, Freezer: 270, Pantry: 2 } },
       { name: "Chicken Breast", zone: "Fridge", category: "Meat & Poultry", days: { Fridge: 2, Freezer: 270, Pantry: 2 } },
@@ -776,196 +807,184 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 3. PROFILE STORAGE & COLLECTION ROUTING
+    // 3. MULTI-USER COLLECTION ROUTING & USER MANAGEMENT
     // =========================================================
-    function getItemsStorageKey(pid = activeProfileId) {
-      return pid === DEFAULT_PROFILE_ID ? "pantrypulse_items_v2" : `pantrypulse_items_v2_${pid}`;
+    function isOwnerUser(user) {
+      return Boolean(user && user.email && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
     }
 
-    function getShopStorageKey(pid = activeProfileId) {
-      return pid === DEFAULT_PROFILE_ID ? "pantrypulse_shop_v2" : `pantrypulse_shop_v2_${pid}`;
+    function usesSharedKitchen() {
+      return currentAccessMode === "owner" || currentAccessMode === "shared";
     }
 
-    function getItemsCollectionRef(pid = activeProfileId) {
-      if (!db) return null;
-      return pid === DEFAULT_PROFILE_ID
+    function getStorageScopeId() {
+      if (!currentUser) return "guest";
+      if (usesSharedKitchen()) return "shared_owner";
+      return `uid_${currentUser.uid}`;
+    }
+
+    function getItemsStorageKey() {
+      const scope = getStorageScopeId();
+      return scope === "shared_owner" || scope === "guest" ? "pantrypulse_items_v2" : `pantrypulse_items_v2_${scope}`;
+    }
+
+    function getShopStorageKey() {
+      const scope = getStorageScopeId();
+      return scope === "shared_owner" || scope === "guest" ? "pantrypulse_shop_v2" : `pantrypulse_shop_v2_${scope}`;
+    }
+
+    function getItemsCollectionRef() {
+      if (!db || !currentUser) return null;
+      return usesSharedKitchen()
         ? collection(db, "pantry_items")
-        : collection(db, "pantry_profiles", pid, "pantry_items");
+        : collection(db, "users", currentUser.uid, "pantry_items");
     }
 
-    function getShopCollectionRef(pid = activeProfileId) {
-      if (!db) return null;
-      return pid === DEFAULT_PROFILE_ID
+    function getShopCollectionRef() {
+      if (!db || !currentUser) return null;
+      return usesSharedKitchen()
         ? collection(db, "shopping_items")
-        : collection(db, "pantry_profiles", pid, "shopping_items");
+        : collection(db, "users", currentUser.uid, "shopping_items");
     }
 
-    function getItemDocRef(itemId, pid = activeProfileId) {
-      if (!db) return null;
-      return pid === DEFAULT_PROFILE_ID
+    function getItemDocRef(itemId) {
+      if (!db || !currentUser) return null;
+      return usesSharedKitchen()
         ? doc(db, "pantry_items", itemId)
-        : doc(db, "pantry_profiles", pid, "pantry_items", itemId);
+        : doc(db, "users", currentUser.uid, "pantry_items", itemId);
     }
 
-    function getShopDocRef(entryId, pid = activeProfileId) {
-      if (!db) return null;
-      return pid === DEFAULT_PROFILE_ID
+    function getShopDocRef(entryId) {
+      if (!db || !currentUser) return null;
+      return usesSharedKitchen()
         ? doc(db, "shopping_items", entryId)
-        : doc(db, "pantry_profiles", pid, "shopping_items", entryId);
+        : doc(db, "users", currentUser.uid, "shopping_items", entryId);
     }
 
-    function loadProfilesLocal() {
+    async function resolveUserAccess(user) {
+      if (!user || !user.email) return "none";
+      if (isOwnerUser(user)) return "owner";
+      if (!db) return "none";
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_PROFILES);
-        const parsed = raw ? JSON.parse(raw) : null;
-        if (Array.isArray(parsed) && parsed.length) {
-          profiles = parsed;
+        const emailKey = user.email.toLowerCase();
+        const snap = await getDoc(doc(db, "allowed_users", emailKey));
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          return data.access === "shared" ? "shared" : "private";
         }
-        if (!profiles.some(p => p.id === DEFAULT_PROFILE_ID)) {
-          profiles.unshift({ id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" });
-        }
-        const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE_PROFILE);
-        if (savedActive && profiles.some(p => p.id === savedActive)) {
-          activeProfileId = savedActive;
-        }
-      } catch {
-        profiles = [{ id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" }];
-        activeProfileId = DEFAULT_PROFILE_ID;
+      } catch (err) {
+        console.warn("Access check failed:", err);
       }
+      return "none";
     }
 
-    function saveProfilesLocal() {
-      localStorage.setItem(STORAGE_KEY_PROFILES, JSON.stringify(profiles));
-      localStorage.setItem(STORAGE_KEY_ACTIVE_PROFILE, activeProfileId);
-    }
+    function renderUsersModalList() {
+      const listEl = document.getElementById("users-modal-list");
+      if (!listEl) return;
 
-    function getActiveProfile() {
-      return profiles.find(p => p.id === activeProfileId) || profiles[0];
-    }
+      const ownerCard = `
+        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-sm truncate">👑 Owner (${escapeHtml(OWNER_EMAIL)})</div>
+            <div class="text-[11px] text-emerald-600 dark:text-emerald-300 font-semibold">Full Admin &bull; Main Kitchen</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-500">Admin</span>
+        </div>
+      `;
 
-    function renderProfileUI() {
-      const active = getActiveProfile();
-      const emojiEl = document.getElementById("active-profile-emoji");
-      const nameEl = document.getElementById("active-profile-name");
-      if (emojiEl) emojiEl.textContent = active.emoji || "👤";
-      if (nameEl) nameEl.textContent = active.name;
-
-      const ddList = document.getElementById("profile-dropdown-list");
-      if (ddList) {
-        ddList.innerHTML = profiles.map(p => {
-          const isCurr = p.id === activeProfileId;
-          return `
-            <button type="button" onclick="switchProfile('${p.id}')" class="w-full btn-tactile flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-bold ${isCurr ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "hover:bg-slate-200/60 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"}">
-              <span class="flex items-center gap-2 truncate"><span>${escapeHtml(p.emoji || "👤")}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
-              ${isCurr ? `<span class="text-[10px] font-extrabold text-emerald-500">Active</span>` : ""}
-            </button>
-          `;
-        }).join("");
-      }
-
-      const modalList = document.getElementById("profile-modal-list");
-      if (modalList) {
-        modalList.innerHTML = profiles.map(p => {
-          const isCurr = p.id === activeProfileId;
-          const isDefault = p.id === DEFAULT_PROFILE_ID;
-          return `
-            <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border ${isCurr ? "border-emerald-500/40" : "border-slate-300/50 dark:border-white/10"} flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-xl">${escapeHtml(p.emoji || "👤")}</span>
-                <div class="min-w-0">
-                  <div class="font-bold text-sm truncate">${escapeHtml(p.name)}</div>
-                  <div class="text-[10px] text-slate-400 font-semibold">${isDefault ? "Default Kitchen" : "Custom Profile"}${isCurr ? " • Active" : ""}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${!isCurr ? `<button type="button" onclick="switchProfile('${p.id}'); closeProfileModal();" class="btn-tactile px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold">Switch</button>` : ""}
-                ${!isDefault ? `<button type="button" onclick="deleteProfile('${p.id}')" class="btn-tactile px-2 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold" title="Delete Profile">🗑️</button>` : ""}
-              </div>
+      const otherCards = approvedUsers.map(u => {
+        const isShared = u.access === "shared";
+        return `
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-300/50 dark:border-white/10 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate">${escapeHtml(u.label || u.email)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(u.email)} &bull; <span class="${isShared ? "text-indigo-400" : "text-emerald-400"} font-semibold">${isShared ? "Shared Kitchen" : "Separate Pantry"}</span></div>
             </div>
-          `;
-        }).join("");
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleApprovedUserAccess('${escapeHtml(u.email)}', '${isShared ? "private" : "shared"}')" class="btn-tactile px-2 py-1 rounded-lg bg-slate-200/80 dark:bg-white/10 text-[11px] font-bold" title="Switch between Separate Pantry and Shared Kitchen">${isShared ? "Make Private" : "Make Shared"}</button>
+              <button type="button" onclick="removeApprovedUser('${escapeHtml(u.email)}')" class="btn-tactile p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-bold" title="Remove User">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.innerHTML = ownerCard + (otherCards || `<div class="text-xs text-slate-400 text-center py-2">No additional users added yet.</div>`);
+    }
+
+    function openUsersModal() {
+      if (!isOwnerUser(currentUser)) {
+        showToast("Only the owner can manage users");
+        return;
       }
+      const shareInput = document.getElementById("share-app-url-input");
+      if (shareInput) shareInput.value = window.location.origin + window.location.pathname;
+      renderUsersModalList();
+      document.getElementById("users-modal")?.classList.remove("hidden");
     }
 
-    function toggleProfileMenu() {
-      document.getElementById("profile-dropdown")?.classList.toggle("hidden");
+    function closeUsersModal() {
+      document.getElementById("users-modal")?.classList.add("hidden");
     }
 
-    function closeProfileMenu() {
-      document.getElementById("profile-dropdown")?.classList.add("hidden");
-    }
-
-    function openProfileModal() {
-      renderProfileUI();
-      document.getElementById("profile-modal")?.classList.remove("hidden");
-    }
-
-    function closeProfileModal() {
-      document.getElementById("profile-modal")?.classList.add("hidden");
-    }
-
-    function switchProfile(profileId) {
-      if (!profiles.some(p => p.id === profileId)) return;
-      activeProfileId = profileId;
-      saveProfilesLocal();
-      closeProfileMenu();
-      loadLocalCache();
-      renderProfileUI();
-      renderAll();
-      if (currentUser && isUserAuthorized(currentUser)) {
-        attachProfileDataListeners(currentUser);
-      }
-      const p = getActiveProfile();
-      showToast(`Switched to ${p.emoji} ${p.name}`);
-    }
-
-    async function createProfileForm(e) {
+    async function addApprovedUserForm(e) {
       e.preventDefault();
-      const nameInput = document.getElementById("new-profile-name");
-      const emojiInput = document.getElementById("new-profile-emoji");
-      const name = (nameInput?.value || "").trim();
-      if (!name) return;
-      const newProfile = {
-        id: "prof-" + Date.now(),
-        name,
-        emoji: emojiInput?.value || "👤"
-      };
-      profiles.push(newProfile);
-      saveProfilesLocal();
-      if (cloudActive && db) {
-        try {
-          await setDoc(doc(db, "pantry_profiles", newProfile.id), newProfile);
-        } catch (err) {
-          console.error("Cloud profile save failed:", err);
-        }
+      if (!db || !isOwnerUser(currentUser)) return;
+      const emailEl = document.getElementById("new-user-email");
+      const labelEl = document.getElementById("new-user-label");
+      const accessEl = document.getElementById("new-user-access");
+      const email = (emailEl?.value || "").trim().toLowerCase();
+      if (!email) return;
+      if (email === OWNER_EMAIL.toLowerCase()) {
+        showToast("Owner account is already approved");
+        return;
       }
-      if (nameInput) nameInput.value = "";
-      switchProfile(newProfile.id);
-      closeProfileModal();
-      showToast(`Created profile "${name}"!`);
+      const entry = {
+        email,
+        label: (labelEl?.value || "").trim() || email.split("@")[0],
+        access: accessEl?.value === "shared" ? "shared" : "private",
+        addedAt: new Date().toISOString()
+      };
+      try {
+        await setDoc(doc(db, "allowed_users", email), entry);
+        if (emailEl) emailEl.value = "";
+        if (labelEl) labelEl.value = "";
+        showToast(`Approved ${email}!`);
+      } catch (err) {
+        console.error("Add user failed:", err);
+        showToast("Failed — make sure you published the updated Firestore Rules");
+      }
     }
 
-    async function deleteProfile(profileId) {
-      if (profileId === DEFAULT_PROFILE_ID) return;
-      profiles = profiles.filter(p => p.id !== profileId);
-      if (activeProfileId === profileId) {
-        activeProfileId = DEFAULT_PROFILE_ID;
-        loadLocalCache();
-        if (currentUser && isUserAuthorized(currentUser)) {
-          attachProfileDataListeners(currentUser);
-        }
+    async function toggleApprovedUserAccess(email, nextAccess) {
+      if (!db || !isOwnerUser(currentUser)) return;
+      const existing = approvedUsers.find(u => u.email === email);
+      if (!existing) return;
+      try {
+        await setDoc(doc(db, "allowed_users", email), { ...existing, access: nextAccess });
+        showToast(`Updated ${email} to ${nextAccess === "shared" ? "Shared Kitchen" : "Separate Pantry"}`);
+      } catch (err) {
+        console.error("Update user failed:", err);
+        showToast("Could not update user access");
       }
-      saveProfilesLocal();
-      renderProfileUI();
-      renderAll();
-      showToast("Profile deleted");
-      if (cloudActive && db) {
-        try {
-          await deleteDoc(doc(db, "pantry_profiles", profileId));
-        } catch (err) {
-          console.error("Cloud profile delete failed:", err);
-        }
+    }
+
+    async function removeApprovedUser(email) {
+      if (!db || !isOwnerUser(currentUser)) return;
+      try {
+        await deleteDoc(doc(db, "allowed_users", email));
+        showToast(`Removed ${email}`);
+      } catch (err) {
+        console.error("Remove user failed:", err);
+        showToast("Could not remove user");
       }
+    }
+
+    function toggleUserMenu() {
+      document.getElementById("user-dropdown")?.classList.toggle("hidden");
+    }
+
+    function closeUserMenu() {
+      document.getElementById("user-dropdown")?.classList.add("hidden");
     }
 
     // =========================================================
@@ -985,12 +1004,6 @@ service cloud.firestore {
       }, 2800);
     }
 
-    function isUserAuthorized(user) {
-      if (!user || !user.email) return false;
-      const email = user.email.toLowerCase();
-      return ALLOWED_EMAILS.some(e => e.toLowerCase() === email);
-    }
-
     function setSyncBadge(state, label, detail) {
       const dot = document.getElementById("sync-dot");
       const text = document.getElementById("sync-text");
@@ -1008,29 +1021,70 @@ service cloud.firestore {
       if (mDetail && detail) mDetail.textContent = detail;
     }
 
-    function updateAuthUI(user) {
+    function updateAuthUI(user, accessMode) {
       const headerSignIn = document.getElementById("btn-google-signin");
+      const userMenuWrap = document.getElementById("user-menu-wrap");
       const banner = document.getElementById("auth-banner");
       const bannerText = document.getElementById("auth-banner-text");
       const modalSignIn = document.getElementById("modal-btn-signin");
       const modalSignOut = document.getElementById("modal-btn-signout");
+      const modalManageBtn = document.getElementById("modal-btn-manage-users");
+      const ddManageBtn = document.getElementById("dd-btn-manage-users");
+      const rulesSec = document.getElementById("owner-rules-section");
 
-      const authorized = isUserAuthorized(user);
+      const authorized = accessMode !== "none";
+      const owner = accessMode === "owner";
+
+      if (user) {
+        headerSignIn?.classList.add("hidden");
+        userMenuWrap?.classList.remove("hidden");
+
+        const displayName = user.displayName || user.email?.split("@")[0] || "User";
+        const firstName = displayName.split(" ")[0];
+        document.getElementById("user-display-name").textContent = firstName;
+        document.getElementById("dd-user-name").textContent = displayName;
+        document.getElementById("dd-user-email").textContent = user.email || "";
+
+        const roleEl = document.getElementById("dd-user-role");
+        if (roleEl) {
+          roleEl.textContent =
+            accessMode === "owner" ? "👑 Owner • Main Kitchen" :
+            accessMode === "shared" ? "🏠 Shared Kitchen" :
+            accessMode === "private" ? "👤 Private Pantry" : "🔒 Pending Approval";
+        }
+
+        const avatarEl = document.getElementById("user-avatar");
+        const initEl = document.getElementById("user-initial");
+        if (user.photoURL && avatarEl) {
+          avatarEl.src = user.photoURL;
+          avatarEl.classList.remove("hidden");
+          initEl?.classList.add("hidden");
+        } else if (initEl) {
+          initEl.textContent = firstName.charAt(0).toUpperCase();
+          initEl.classList.remove("hidden");
+          avatarEl?.classList.add("hidden");
+        }
+      } else {
+        headerSignIn?.classList.remove("hidden");
+        userMenuWrap?.classList.add("hidden");
+      }
+
+      modalManageBtn?.classList.toggle("hidden", !owner);
+      ddManageBtn?.classList.toggle("hidden", !owner);
+      rulesSec?.classList.toggle("hidden", !owner && Boolean(user));
 
       if (authorized) {
-        headerSignIn?.classList.add("hidden");
         banner?.classList.add("hidden");
         modalSignIn?.classList.add("hidden");
         modalSignOut?.classList.remove("hidden");
       } else {
-        headerSignIn?.classList.remove("hidden");
         if (!isKioskWidget) banner?.classList.remove("hidden");
         modalSignIn?.classList.remove("hidden");
         modalSignOut?.classList.toggle("hidden", !user);
-        if (user && !authorized && bannerText) {
-          bannerText.textContent = `Signed in as ${user.email}, which is not in ALLOWED_EMAILS.`;
+        if (user && bannerText) {
+          bannerText.textContent = `Signed in as ${user.email}, which hasn't been approved yet. Ask the owner to add your email in Manage Users.`;
         } else if (bannerText) {
-          bannerText.textContent = "Sign in with your Google account to unlock real-time Cloud Sync across your phone and Cozyla.";
+          bannerText.textContent = "Sign in with your Google account to unlock real-time Cloud Sync across your devices.";
         }
       }
     }
@@ -1179,14 +1233,10 @@ service cloud.firestore {
       showToast("Signed out");
     }
 
-    function detachProfileDataListeners() {
+    function detachCloudListeners() {
       if (unsubItems) { unsubItems(); unsubItems = null; }
       if (unsubShop) { unsubShop(); unsubShop = null; }
-    }
-
-    function detachCloudListeners() {
-      detachProfileDataListeners();
-      if (unsubProfiles) { unsubProfiles(); unsubProfiles = null; }
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
       cloudActive = false;
     }
 
@@ -1194,41 +1244,24 @@ service cloud.firestore {
       detachCloudListeners();
       if (!db || !user) return;
 
-      // Sync custom profiles list
-      unsubProfiles = onSnapshot(collection(db, "pantry_profiles"), (snap) => {
-        const cloudProfs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const merged = [{ id: DEFAULT_PROFILE_ID, name: "Main Kitchen", emoji: "🏠" }];
-        cloudProfs.forEach(cp => {
-          if (cp.id !== DEFAULT_PROFILE_ID && !merged.some(m => m.id === cp.id)) {
-            merged.push(cp);
-          }
-        });
-        profiles = merged;
-        if (!profiles.some(p => p.id === activeProfileId)) {
-          activeProfileId = DEFAULT_PROFILE_ID;
-        }
-        saveProfilesLocal();
-        renderProfileUI();
-      }, () => {});
+      if (isOwnerUser(user)) {
+        unsubUsers = onSnapshot(collection(db, "allowed_users"), (snap) => {
+          approvedUsers = snap.docs.map(d => ({ email: d.id, ...d.data() }));
+          renderUsersModalList();
+        }, () => {});
+      }
 
-      attachProfileDataListeners(user);
-    }
-
-    function attachProfileDataListeners(user) {
-      detachProfileDataListeners();
-      if (!db || !user) return;
-
-      const itemsCol = getItemsCollectionRef(activeProfileId);
-      const shopCol = getShopCollectionRef(activeProfileId);
-      const pidAtAttach = activeProfileId;
+      const itemsCol = getItemsCollectionRef();
+      const shopCol = getShopCollectionRef();
+      const modeLabel = currentAccessMode === "private" ? "Private Sync" : "Cloud Sync";
 
       let firstSnap = true;
       unsubItems = onSnapshot(itemsCol, (snap) => {
         cloudActive = true;
-        setSyncBadge("cloud", "Cloud Sync", `Signed in as ${user.email}`);
-        if (snap.empty && firstSnap && pidAtAttach === DEFAULT_PROFILE_ID && inventoryItems.length) {
+        setSyncBadge("cloud", modeLabel, `Signed in as ${user.email}`);
+        if (snap.empty && firstSnap && currentAccessMode === "owner" && inventoryItems.length) {
           firstSnap = false;
-          inventoryItems.forEach(item => setDoc(getItemDocRef(item.id, pidAtAttach), item).catch(() => {}));
+          inventoryItems.forEach(item => setDoc(getItemDocRef(item.id), item).catch(() => {}));
           return;
         }
         firstSnap = false;
@@ -1260,11 +1293,11 @@ service cloud.firestore {
         if (rawItems) {
           inventoryItems = JSON.parse(rawItems);
         } else {
-          inventoryItems = activeProfileId === DEFAULT_PROFILE_ID ? getStarterItems() : [];
+          inventoryItems = (currentAccessMode === "owner" || !currentUser) ? getStarterItems() : [];
         }
         manualShoppingItems = rawShop ? JSON.parse(rawShop) : [];
       } catch {
-        inventoryItems = activeProfileId === DEFAULT_PROFILE_ID ? getStarterItems() : [];
+        inventoryItems = (currentAccessMode === "owner" || !currentUser) ? getStarterItems() : [];
         manualShoppingItems = [];
       }
     }
@@ -1437,7 +1470,6 @@ service cloud.firestore {
       setTxt("w-kpi-exp", expiringItems.length);
       setTxt("w-kpi-low", totalShop);
 
-      // Highlight active clickable KPI widget
       const kpiRings = {
         all: ["kpi-card-all", "ring-2 ring-emerald-500/60"],
         expiring: ["kpi-card-expiring", "ring-2 ring-amber-500/60"],
@@ -1636,15 +1668,27 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // 8. AUTO ITEM SEARCH & SUGGESTED EXPIRATION DATES
+    // 8. AI + AUTO ITEM SEARCH & SUGGESTED EXPIRATION DATES
     // =========================================================
-    function showExpirySuggestion(days, zone, label) {
+    function saveGeminiApiKey() {
+      const val = (document.getElementById("gemini-key-input")?.value || "").trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_GEMINI_KEY, val);
+        showToast("Gemini AI key saved!");
+      } else {
+        localStorage.removeItem(STORAGE_KEY_GEMINI_KEY);
+        showToast("Gemini AI key cleared");
+      }
+    }
+
+    function showExpirySuggestion(days, zone, label, note = "") {
       currentSuggestedDays = days;
       const pill = document.getElementById("expiry-suggestion-pill");
       const text = document.getElementById("expiry-suggestion-text");
       if (!pill || !text) return;
       const iso = addDaysISO(days);
-      text.textContent = `✨ Suggested for ${label || "this item"} (${zone}): ~${days} days (${formatShortDate(iso)})`;
+      const extra = note ? ` — ${note}` : "";
+      text.textContent = `✨ ${label || "Suggested"} (${zone}): ~${days}d (${formatShortDate(iso)})${extra}`;
       pill.classList.remove("hidden");
       pill.classList.add("flex");
     }
@@ -1675,7 +1719,7 @@ service cloud.firestore {
         || 14;
 
       document.getElementById("f-expiry").value = addDaysISO(days);
-      showExpirySuggestion(days, itemObj.zone, itemObj.name);
+      showExpirySuggestion(days, itemObj.zone, itemObj.name, itemObj.note || "");
       closeItemSuggestions();
     }
 
@@ -1713,9 +1757,84 @@ service cloud.firestore {
       box.classList.remove("hidden");
     }
 
+    async function triggerAiItemLookup(manualClick = false) {
+      const q = (document.getElementById("f-name")?.value || "").trim();
+      const statusEl = document.getElementById("smart-search-status");
+      if (q.length < 2) {
+        if (manualClick) showToast("Type an item name first");
+        return;
+      }
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim();
+      if (!apiKey) {
+        if (manualClick) {
+          showToast("Add a Gemini API key in Account & Sync Setup for AI search");
+          openSetupModal();
+        }
+        return;
+      }
+
+      const selectedZone = document.getElementById("f-zone").value;
+      if (statusEl) {
+        statusEl.textContent = "✨ AI estimating shelf life...";
+        statusEl.classList.remove("hidden");
+      }
+
+      try {
+        const prompt = `Identify the kitchen grocery item "${q}". Return ONLY valid JSON with keys:
+"name" (clean product name),
+"zone" (one of: "Fridge", "Freezer", "Pantry"),
+"category" (one of: "Meat & Poultry", "Dairy & Eggs", "Produce", "Sauces & Spices", "Grains & Dry", "Beverages", "Frozen Meals", "Other"),
+"days" (object with integer shelf-life days for "Fridge", "Freezer", and "Pantry"),
+"note" (very short 5-8 word food safety tip for storing it).`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+          })
+        });
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error("Empty AI response");
+        const parsed = JSON.parse(rawText);
+
+        const validZones = ["Fridge", "Freezer", "Pantry"];
+        const validCats = Object.keys(CATEGORY_EMOJIS);
+        const zone = validZones.includes(parsed.zone) ? parsed.zone : selectedZone;
+        const category = validCats.includes(parsed.category) ? parsed.category : "Other";
+        const daysObj = parsed.days || {};
+        const bestDays = Number(daysObj[zone]) || (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][category]) || 14;
+
+        currentSuggestedFood = { name: parsed.name || q, zone, category, days: daysObj, note: parsed.note || "" };
+        if (manualClick && parsed.name) document.getElementById("f-name").value = parsed.name;
+        document.getElementById("f-zone").value = zone;
+        document.getElementById("f-category").value = category;
+        document.getElementById("f-expiry").value = addDaysISO(bestDays);
+        showExpirySuggestion(bestDays, zone, `AI: ${parsed.name || q}`, parsed.note || "");
+        if (manualClick) {
+          closeItemSuggestions();
+          showToast("AI filled zone, category & expiration!");
+        }
+      } catch (err) {
+        console.warn("AI lookup error:", err);
+        if (manualClick) showToast("AI lookup failed — check API key in Setup");
+      } finally {
+        if (statusEl) {
+          statusEl.textContent = "✨ Searching...";
+          statusEl.classList.add("hidden");
+        }
+      }
+    }
+
     function handleItemNameInput() {
       const q = (document.getElementById("f-name")?.value || "").trim();
       const statusEl = document.getElementById("smart-search-status");
+      clearTimeout(searchDebounceTimer);
+      clearTimeout(aiDebounceTimer);
+
       if (q.length < 2) {
         closeItemSuggestions();
         currentSuggestedFood = null;
@@ -1738,10 +1857,11 @@ service cloud.firestore {
         closeItemSuggestions();
       }
 
-      // Debounced Open Food Facts live search
-      clearTimeout(searchDebounceTimer);
       if (q.length >= 3) {
-        if (statusEl) statusEl.classList.remove("hidden");
+        if (statusEl) {
+          statusEl.textContent = "✨ Searching...";
+          statusEl.classList.remove("hidden");
+        }
         searchDebounceTimer = setTimeout(async () => {
           try {
             const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=4&fields=product_name,brands,categories_tags`;
@@ -1760,11 +1880,18 @@ service cloud.firestore {
               });
             renderSuggestionList(localMatches, webMatches);
           } catch {
-            // Silent fallback to local catalog
           } finally {
             if (statusEl) statusEl.classList.add("hidden");
           }
         }, 420);
+
+        // Automatic AI estimate if user configured a Gemini API key
+        if ((localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "").trim()) {
+          aiDebounceTimer = setTimeout(() => {
+            const currentVal = (document.getElementById("f-name")?.value || "").trim().toLowerCase();
+            if (currentVal === lower) triggerAiItemLookup(false);
+          }, 950);
+        }
       }
     }
 
@@ -1794,13 +1921,15 @@ service cloud.firestore {
       const cat = document.getElementById("f-category").value;
       let days = (SHELF_LIFE_DAYS[zone] && SHELF_LIFE_DAYS[zone][cat]) || 14;
       let label = cat;
+      let note = "";
 
       if (currentSuggestedFood && currentSuggestedFood.days && currentSuggestedFood.days[zone]) {
-        days = currentSuggestedFood.days[zone];
+        days = Number(currentSuggestedFood.days[zone]) || days;
         label = currentSuggestedFood.name;
+        note = currentSuggestedFood.note || "";
       }
       document.getElementById("f-expiry").value = addDaysISO(days);
-      if (showBanner) showExpirySuggestion(days, zone, label);
+      if (showBanner) showExpirySuggestion(days, zone, label, note);
     }
 
     function openAddModal(prefill = null) {
@@ -1932,8 +2061,9 @@ service cloud.firestore {
     function openSetupModal() {
       const base = window.location.origin + window.location.pathname;
       const input = document.getElementById("cozyla-url-input");
-      const profParam = activeProfileId !== DEFAULT_PROFILE_ID ? `&profile=${encodeURIComponent(activeProfileId)}` : "";
-      if (input) input.value = `${base}?view=widget${profParam}`;
+      if (input) input.value = `${base}?view=widget`;
+      const keyInput = document.getElementById("gemini-key-input");
+      if (keyInput) keyInput.value = localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || "";
       document.getElementById("setup-modal").classList.remove("hidden");
     }
 
@@ -2020,7 +2150,7 @@ service cloud.firestore {
         const backIdx = scannerCameras.findIndex(c => /back|rear|environment/i.test(c.label));
         currentCameraIdx = backIdx >= 0 ? backIdx : 0;
         await startCameraByIndex(currentCameraIdx);
-      } catch (err) {
+      } catch {
         status.textContent = "Camera blocked or unavailable — use Photo or Sample Scans below.";
       }
     }
@@ -2079,10 +2209,10 @@ service cloud.firestore {
 
     // Close dropdowns when clicking outside
     document.addEventListener("click", (e) => {
-      const switcher = document.getElementById("btn-profile-switcher");
-      const dropdown = document.getElementById("profile-dropdown");
-      if (dropdown && !dropdown.classList.contains("hidden") && !dropdown.contains(e.target) && !switcher?.contains(e.target)) {
-        closeProfileMenu();
+      const userBtn = document.getElementById("btn-user-menu");
+      const userDd = document.getElementById("user-dropdown");
+      if (userDd && !userDd.classList.contains("hidden") && !userDd.contains(e.target) && !userBtn?.contains(e.target)) {
+        closeUserMenu();
       }
       const nameInput = document.getElementById("f-name");
       const sugBox = document.getElementById("item-suggestions");
@@ -2092,20 +2222,12 @@ service cloud.firestore {
     });
 
     // =========================================================
-    // 11. INITIALIZATION (Local-First + Google Auth Cloud Sync)
+    // 11. INITIALIZATION (Local-First + Multi-User Google Auth)
     // =========================================================
     async function initApp() {
       const params = new URLSearchParams(window.location.search);
       const savedTheme = params.get("theme") || localStorage.getItem(STORAGE_KEY_THEME) || "dark";
       applyTheme(savedTheme);
-
-      loadProfilesLocal();
-      const urlProfile = params.get("profile");
-      if (urlProfile && profiles.some(p => p.id === urlProfile)) {
-        activeProfileId = urlProfile;
-        saveProfilesLocal();
-      }
-      renderProfileUI();
 
       isKioskWidget = params.get("view") === "widget" || window.location.hash === "#widget";
       setupPwaManifest();
@@ -2124,18 +2246,33 @@ service cloud.firestore {
           console.warn("Redirect result note:", err);
         });
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
           currentUser = user;
-          updateAuthUI(user);
-          if (user && isUserAuthorized(user)) {
-            setSyncBadge("connecting", "Connecting...", `Signed in as ${user.email}`);
-            attachCloudListeners(user);
-          } else if (user) {
+          if (!user) {
+            currentAccessMode = "none";
             detachCloudListeners();
-            setSyncBadge("error", "Unauthorized", `Signed in as ${user.email}`);
+            updateAuthUI(null, "none");
+            loadLocalCache();
+            renderAll();
+            setSyncBadge("local", "Sign In to Sync", "Using local cache until signed in.");
+            return;
+          }
+
+          setSyncBadge("connecting", "Checking Access...", `Signed in as ${user.email}`);
+          const accessMode = await resolveUserAccess(user);
+          currentAccessMode = accessMode;
+          updateAuthUI(user, accessMode);
+
+          if (accessMode !== "none") {
+            loadLocalCache();
+            renderAll();
+            attachCloudListeners(user);
           } else {
             detachCloudListeners();
-            setSyncBadge("local", "Sign In to Sync", "Using local cache until signed in.");
+            inventoryItems = [];
+            manualShoppingItems = [];
+            renderAll();
+            setSyncBadge("error", "Not Approved", `${user.email} is not in Manage Users yet.`);
           }
         });
       } catch (err) {
@@ -2152,13 +2289,15 @@ service cloud.firestore {
       triggerPwaInstall,
       signInWithGoogle,
       signOutGoogle,
-      toggleProfileMenu,
-      closeProfileMenu,
-      openProfileModal,
-      closeProfileModal,
-      switchProfile,
-      createProfileForm,
-      deleteProfile,
+      toggleUserMenu,
+      closeUserMenu,
+      openUsersModal,
+      closeUsersModal,
+      addApprovedUserForm,
+      toggleApprovedUserAccess,
+      removeApprovedUser,
+      saveGeminiApiKey,
+      triggerAiItemLookup,
       openAddModal,
       openEditModal,
       closeAddModal,
