@@ -4279,7 +4279,92 @@ Return ONLY valid JSON:
     });
 
     // =========================================================
-    // 13. INITIALIZATION (Local-First + Multi-User Google Auth)
+    // 13. NFC TAG URL LISTENER (NTAG215 Section Deep Links)
+    // =========================================================
+    let nfcSectionToastShown = false;
+
+    function resolveNfcSectionTab(rawValue) {
+      const cleaned = String(rawValue || "").trim();
+      if (!cleaned) return null;
+
+      const normalizeKey = (s) => s.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+      const compactKey = (s) => normalizeKey(s).replace(/\s+/g, "");
+      const targetNorm = normalizeKey(cleaned);
+      const targetCompact = compactKey(cleaned);
+
+      const allTabs = [...VALID_ZONES, "all", "expiring", "low", "shopping"];
+      const exactMatch = allTabs.find(tab =>
+        normalizeKey(tab) === targetNorm || compactKey(tab) === targetCompact
+      );
+      if (exactMatch) return exactMatch;
+
+      const aliases = {
+        left: "Left Cupboard",
+        right: "Right Cupboard",
+        undersink: "Under Sink Cupboard",
+        "under sink": "Under Sink Cupboard",
+        shop: "shopping",
+        "shopping list": "shopping",
+        shoppinglist: "shopping",
+        groceries: "shopping",
+        exp: "expiring",
+        "use first": "expiring",
+        usefirst: "expiring",
+        "low out": "low",
+        lowout: "low",
+        restock: "low"
+      };
+      return aliases[targetNorm] || aliases[targetCompact] || null;
+    }
+
+    function stripNfcSectionParamsFromUrl() {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has("section") && !url.searchParams.has("location")) return;
+      url.searchParams.delete("section");
+      url.searchParams.delete("location");
+      const cleanUrl = url.pathname + (url.search ? url.search : "") + (url.hash ? url.hash : "");
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+
+    function applyNfcSectionFromUrl({ stripUrl = true } = {}) {
+      const params = new URLSearchParams(window.location.search);
+      const rawSection = params.get("section") || params.get("location");
+      if (!rawSection) return false;
+
+      const targetTab = resolveNfcSectionTab(rawSection);
+      if (targetTab) {
+        if (currentView !== "dashboard") {
+          setViewMode("dashboard");
+        }
+        activeTab = targetTab;
+        renderAll();
+
+        const tabBtn = Array.from(document.querySelectorAll(".tab-btn"))
+          .find(btn => btn.dataset.tab === targetTab);
+        if (tabBtn) {
+          tabBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+
+        if (!nfcSectionToastShown) {
+          nfcSectionToastShown = true;
+          const labelMap = {
+            all: "All Items",
+            expiring: "Expiring Soon",
+            low: "Low / Out",
+            shopping: "Shopping List"
+          };
+          showToast(`📍 Opened ${labelMap[targetTab] || targetTab}`);
+        }
+      }
+
+      if (stripUrl) {
+        stripNfcSectionParamsFromUrl();
+      }
+      return Boolean(targetTab);
+    }
+
+    // =========================================================
+    // 14. INITIALIZATION (Local-First + Multi-User Google Auth)
     // =========================================================
     async function initApp() {
       const params = new URLSearchParams(window.location.search);
@@ -4317,6 +4402,7 @@ Return ONLY valid JSON:
             detachCloudListeners();
             updateAuthUI(null, "none");
             loadLocalCache();
+            applyNfcSectionFromUrl({ stripUrl: false });
             renderAll();
             setSyncBadge("local", "Sign In to Sync", "Using local cache until signed in.");
             return;
@@ -4329,6 +4415,7 @@ Return ONLY valid JSON:
 
           if (accessMode !== "none") {
             loadLocalCache();
+            applyNfcSectionFromUrl({ stripUrl: true });
             renderAll();
             attachCloudListeners(user);
           } else {
@@ -4341,6 +4428,7 @@ Return ONLY valid JSON:
         });
       } catch (err) {
         console.error("Firebase init failed:", err);
+        applyNfcSectionFromUrl({ stripUrl: true });
         setSyncBadge("local", "Local Mode", `Init error: ${err.message}`);
       }
     }
