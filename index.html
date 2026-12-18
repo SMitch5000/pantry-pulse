@@ -171,7 +171,7 @@
               <span id="user-display-name" class="max-w-[96px] truncate">Account</span>
               <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-64 glass-card rounded-2xl p-2.5 z-50 shadow-2xl space-y-1.5">
+            <div id="user-dropdown" class="hidden absolute left-0 lg:left-auto lg:right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] glass-card rounded-2xl p-2.5 z-50 shadow-2xl space-y-1.5">
               <div class="px-2 py-1">
                 <div id="dd-user-name" class="text-xs font-extrabold truncate">User</div>
                 <div id="dd-user-email" class="text-[11px] text-slate-400 truncate">email@example.com</div>
@@ -1370,13 +1370,47 @@ service cloud.firestore {
       }
     }
 
+    function positionUserDropdown() {
+      const dd = document.getElementById("user-dropdown");
+      const wrap = document.getElementById("user-menu-wrap");
+      if (!dd || !wrap || dd.classList.contains("hidden")) return;
+
+      dd.style.left = "";
+      dd.style.right = "";
+
+      const margin = 12;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const wrapRect = wrap.getBoundingClientRect();
+      const ddWidth = dd.offsetWidth || 256;
+
+      // Prefer right-aligned when it fits; otherwise align left and clamp inside viewport
+      let desiredViewportLeft = wrapRect.right - ddWidth;
+      if (desiredViewportLeft < margin) {
+        desiredViewportLeft = wrapRect.left;
+      }
+      desiredViewportLeft = Math.max(margin, Math.min(desiredViewportLeft, vw - ddWidth - margin));
+
+      dd.style.left = `${Math.round(desiredViewportLeft - wrapRect.left)}px`;
+      dd.style.right = "auto";
+    }
+
     function toggleUserMenu() {
-      document.getElementById("user-dropdown")?.classList.toggle("hidden");
+      const dd = document.getElementById("user-dropdown");
+      if (!dd) return;
+      const willOpen = dd.classList.contains("hidden");
+      dd.classList.toggle("hidden");
+      if (willOpen) positionUserDropdown();
     }
 
     function closeUserMenu() {
-      document.getElementById("user-dropdown")?.classList.add("hidden");
+      const dd = document.getElementById("user-dropdown");
+      if (!dd) return;
+      dd.classList.add("hidden");
+      dd.style.left = "";
+      dd.style.right = "";
     }
+
+    window.addEventListener("resize", positionUserDropdown);
 
     // =========================================================
     // 5. HELPERS (Toast + 5s Undo, Theme, ViewMode, Sort, Dates, PWA)
